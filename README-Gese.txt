@@ -82,3 +82,14 @@ is in .docker/mysql-root.env and data lives in the mysql-data volume. Both
 .docker/ and backend/.env are git-ignored. Before starting the services
 each time, run docker compose up -d --wait. Stop MySQL with
 docker compose stop. docker compose down -v deletes all data.
+
+6. Tests with Docker MySQL
+
+Run scripts/test-docker.sh from the project folder. The first run creates
+the disposable gelead_test database with its own restricted account, then
+saves a snapshot in .docker/test-snapshot.sql. Each run restores that
+snapshot, runs go vet and go test against gelead_test, starts a separate
+API on 127.0.0.1:8098 and Next on 127.0.0.1:3098 and runs Playwright in
+Chrome. Pass a spec file to run only that file. Logs are written to
+.docker/test-logs. Stop any other next dev server in this folder first.
+scripts/bin/mysql forwards mysql commands into the container.

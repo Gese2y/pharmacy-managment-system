@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Stand-in for a host mysql client: runs it inside the compose MySQL container as root.
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+exec docker compose --project-directory "$root" exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql "$@"' mysql "$@"

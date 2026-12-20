@@ -1,0 +1,394 @@
+.siteTools,
+.siteTools label,
+.siteActions,
+.siteFacts,
+.siteDialogActions,
+.siteFacts span,
+.siteAddress,
+.siteCurrent,
+.brandPicker div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.siteTools {
+  margin-bottom: 22px;
+}
+.siteTools label {
+  border-radius: 12px;
+  background: white;
+  padding-inline: 14px;
+  color: var(--sub);
+  border: 1px solid var(--border);
+  width: min(360px, 43%);
+}
+.siteTools input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  color: var(--navy);
+}
+.siteTools input::placeholder {
+  color: var(--sub);
+}
+.siteTools label:focus-within {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+.siteTools input[type="search"]:focus-visible {
+  outline: 0;
+}
+.siteTools .d-btn:not(.primary) {
+  margin-left: auto;
+}
+.siteTools + .formError {
+  margin-bottom: 16px;
+}
+.siteTools input[hidden] {
+  display: none;
+}
+.dash .cmsFields .customColor {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.customColor span {
+  font: 12px var(--mono);
+  color: var(--sub);
+}
+.dash .cmsFields .customColor input[type="color"] {
+  width: 38px;
+  height: 32px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.siteCreate .siteSample {
+  pointer-events: none;
+}
+
+.siteGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.dash .siteCard.tile {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.siteCard .siteSample {
+  background: var(--ice);
+  border-bottom: 1px solid var(--border);
+  pointer-events: none;
+}
+.siteSample .siteMock {
+  border-radius: 0;
+  box-shadow: none;
+}
+.siteInfo {
+  padding: clamp(16px, 1.46vw, 26px);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.siteInfo .cmsLine {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.siteInfo .cmsState {
+  margin-top: 3px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.dash .siteInfo h2 {
+  font-size: clamp(20px, 1.5vw, 26px);
+  overflow-wrap: anywhere;
+}
+.sitePath {
+  color: var(--sub);
+  overflow-wrap: anywhere;
+  font: 400 12px/1.5 var(--mono);
+  min-width: 0;
+}
+.siteInfo .sitePath {
+  margin-top: 6px;
+}
+.siteFacts {
+  gap: 18px;
+  font-size: 13px;
+  color: var(--sub);
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+.siteFacts span {
+  gap: 6px;
+}
+.siteActions {
+  margin-top: auto;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.siteActions .d-btn {
+  margin-right: auto;
+  color: var(--blue);
+  background: #f1f5ff;
+  border-color: transparent;
+}
+.siteActions .d-btn:hover {
+  color: white;
+  background: var(--blue);
+}
+.siteNote {
+  font-size: 13px;
+  color: var(--sub);
+  margin: 20px 0;
+}
+.siteGrid + .d-btn {
+  margin-top: 20px;
+}
+.emptySites {
+  display: grid;
+  gap: 14px;
+  place-items: center;
+}
+.dash dialog.siteCreate {
+  width: min(500px, 100% - 24px);
+}
+.siteCreate .d-form {
+  gap: 17px;
+}
+.siteCreate .siteAddress {
+  gap: 1px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: #fafbff;
+  padding-left: 12px;
+  font: 400 13px var(--mono);
+  color: var(--sub);
+}
+.siteAddress input[name],
+.siteCreate .siteAddress input[required] {
+  padding: 0 6px 0 0;
+  border: 0;
+  background: transparent;
+  height: 38px;
+  font: inherit;
+  color: var(--navy);
+  min-width: 0;
+}
+.sitePair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.sitePair label,
+.siteCreate input {
+  min-width: 0;
+}
+.siteDialogActions {
+  justify-content: flex-end;
+}
+.brandPicker legend {
+  font-size: 14px;
+  font-weight: 600;
+}
+.brandPicker small {
+  font-weight: 500;
+  color: var(--sub);
+}
+.brandPicker div {
+  padding: 6px 3px 4px;
+  gap: clamp(7px, 0.85vw, 16px);
+  flex-wrap: wrap;
+}
+.brandPicker button {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: white;
+  display: grid;
+  place-items: center;
+}
+.brandPicker button[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px white,
+    0 0 0 4px var(--navy);
+}
+.dash .setupWeb .editMainSite {
+  display: flex;
+  width: fit-content;
+  margin-top: 16px;
+}
+.siteCurrent {
+  gap: 6px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  padding: 2px 6px 2px 3px;
+}
+.siteCurrent .d-round {
+  background: #edf4ff;
+  color: var(--blue);
+  border: 0;
+  border-radius: 9px;
+}
+.dash .siteCurrent select:not(.scope select) {
+  padding: 0 4px;
+  border: 0;
+  background: white;
+  height: 36px;
+  font-weight: 620;
+  max-width: 220px;
+  text-overflow: ellipsis;
+}
+.cmsLogo {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+.cms .metaPreview {
+  border: 1px solid var(--border);
+  padding: 14px;
+  overflow-wrap: anywhere;
+  border-radius: 11px;
+}
+.cms .metaPreview h3 {
+  color: var(--blue);
+  margin: 8px 0;
+  font-size: 17px;
+}
+.metaPreview p {
+  color: var(--sub);
+  line-height: 1.55;
+  font-size: 13px;
+}
+.cmsLive .cmsLine:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cmsLive .cmsLine:last-child .choiceRow {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.cmsLive .sitePath {
+  font-size: 12px;
+}
+.cmsSet .cmsLine {
+  flex-wrap: wrap;
+}
+.cms .cmsHistory {
+  flex-wrap: wrap;
+}
+.cmsHistory button {
+  white-space: nowrap;
+}
+.cmsFields label input,
+.cmsFields label textarea,
+.cmsForm > select {
+  min-width: 0;
+  max-width: 100%;
+}
+.cmsFields .textLink {
+  justify-self: start;
+}
+@media (max-width: 1270px) {
+  .siteGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cmsToolbar .dim {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .cmsToolbar .cmsButtons {
+    margin-left: 0;
+  }
+  .siteTools {
+    flex-wrap: wrap;
+  }
+  .siteTools label {
+    flex-grow: 1;
+  }
+  .siteCurrent {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .siteCurrent select {
+    min-width: 0;
+  }
+  .siteGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(295px, 100%), 1fr));
+  }
+  .siteTools select {
+    min-width: 0;
+    max-width: 45%;
+  }
+}
+@media (max-width: 600px) {
+  .siteTools {
+    gap: 8px;
+  }
+  .siteTools label {
+    order: 3;
+    width: 100%;
+  }
+  .siteTools .d-btn {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .siteTools select {
+    max-width: 34%;
+  }
+  .siteTools .d-btn svg {
+    display: none;
+  }
+  .siteTools {
+    gap: 6px;
+  }
+  .siteTools .d-btn:not(.primary) {
+    margin-left: 0;
+  }
+  .siteCreate .d-body {
+    padding: 19px;
+  }
+  .siteDialogActions .d-btn,
+  .siteTools .d-btn {
+    padding-inline: 8px;
+  }
+  .siteCurrent {
+    flex: 1 1 150px;
+  }
+  .cmsLive .cmsLine:last-child {
+    padding-block: 7px;
+  }
+  .siteInfo .cmsState {
+    margin: 2px 0;
+  }
+  .cmsToolbar .cmsState {
+    font-size: 12px;
+  }
+  .cms .cmsButtons {
+    width: 100%;
+  }
+  .cms .cmsButtons .d-btn {
+    flex: 1;
+  }
+}
+@media (max-width: 385px) {
+  .sitePair {
+    grid-template-columns: 1fr;
+  }
+  .siteCreate .d-form {
+    gap: 12px;
+  }
+  .siteCreate .brandPicker button {
+    width: 26px;
+    height: 26px;
+  }
+}

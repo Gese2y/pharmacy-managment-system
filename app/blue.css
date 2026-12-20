@@ -1,0 +1,394 @@
+.d1 {
+  --ink: #1031ba;
+  --bg: #e4f0ff;
+  --edge: 4.5vw;
+}
+.sky {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      ellipse 74% 70% at 48% 80%,
+      #fff 0%,
+      #f3f8ff66 50%,
+      transparent 100%
+    ),
+    linear-gradient(#c7defa, #d8eaff 75%);
+  height: clamp(max(670px, 53vw), 100svh, 85vw);
+  max-height: 1300px;
+}
+.d1 .mast {
+  border-bottom: 1px solid #1031ba26;
+  height: clamp(80px, 7vw, 120px);
+  font-weight: 580;
+}
+.d1 .brand svg {
+  transform: rotate(-10deg);
+}
+.d1 .mainVisit {
+  color: white;
+}
+.d1 .mainVisit:hover,
+.blueTag a:hover {
+  background: #082796;
+  color: #fff;
+}
+.billboard {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.billboard h1 {
+  position: absolute;
+  font-family: var(--sans);
+  font-size: 29.7vw;
+  font-weight: 685;
+  letter-spacing: -0.042em;
+  line-height: 1;
+  left: 50%;
+  top: max(77px, 5.7vw);
+  transform: translateX(-50%);
+  padding-right: 0.045em;
+  animation: brandIn 0.88s cubic-bezier(0.12, 0.78, 0.25, 1) both;
+}
+@keyframes brandIn {
+  0% {
+    clip-path: inset(90% 0 0 0);
+  }
+  100% {
+    clip-path: inset(0);
+  }
+}
+.bottle {
+  position: absolute;
+  bottom: -3%;
+  height: calc(100% - max(17.9vw, 155px));
+  width: max-content;
+  left: 50%;
+  transform: translateX(-50%) rotate(var(--bend, 0deg));
+  transform-origin: 30% bottom;
+  transition: transform 1.4s cubic-bezier(0.16, 0.86, 0.18, 1);
+  pointer-events: none;
+}
+.bottle img {
+  height: 100%;
+  width: auto;
+  animation: reachIn 1s cubic-bezier(0.23, 0.83, 0.3, 1) both;
+  user-select: none;
+}
+@keyframes reachIn {
+  from {
+    transform: translateY(100%) rotate(-10deg);
+  }
+  to {
+    transform: none;
+  }
+}
+.seal {
+  position: absolute;
+  width: clamp(106px, 9.7vw, 184px);
+  right: 6.2%;
+  top: 26.3vw;
+  transform: rotate(11deg);
+}
+.seal text {
+  animation: turn 34s linear infinite;
+  transform-origin: center;
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.blueTag,
+.bluePlaces {
+  position: absolute;
+  bottom: 9%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.blueTag {
+  left: var(--edge);
+  gap: 24px;
+}
+.blueTag p {
+  font: 520 clamp(27px, 2.45vw, 52px)/1.07 var(--sans);
+  letter-spacing: -0.029em;
+  max-width: 10.4em;
+  text-wrap: balance;
+}
+.blueTag a,
+.blueAbout button {
+  display: inline-flex;
+  align-items: center;
+  gap: 23px;
+  background: white;
+  border-radius: 55px;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  font-weight: 620;
+  padding: 15px 24px;
+}
+.bluePlaces {
+  right: var(--edge);
+  width: clamp(212px, 18vw, 360px);
+}
+.bluePlaces > span,
+.bluePlaces a {
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+.bluePlaces > span {
+  gap: 8px;
+  font: 500 12px var(--mono);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding-bottom: 16px;
+}
+.bluePlaces a {
+  justify-content: space-between;
+  border-top: 1px solid #1031ba55;
+  padding: 12px 0;
+  font: 530 clamp(20px, 1.52vw, 32px) var(--sans);
+  letter-spacing: -0.02em;
+}
+.bluePlaces a:hover svg {
+  transform: translate(3px, -3px);
+}
+.bluePlaces a:last-child {
+  padding-bottom: 0;
+}
+.blueServices {
+  padding: 9vw var(--edge);
+  display: grid;
+  grid-template-columns: 41% 1fr;
+  background: #faf8f0;
+}
+.blueServices h2,
+.blueAbout h2 {
+  font: 550 clamp(50px, 5.2vw, 88px)/0.99 var(--sans);
+  letter-spacing: -0.033em;
+}
+.blueServices h2 {
+  max-width: 6.5em;
+  text-wrap: balance;
+}
+.blueServices h2 svg {
+  width: 65px;
+  margin-bottom: 30px;
+}
+.blueRows button {
+  display: flex;
+  padding: 24px 0;
+  align-items: center;
+  gap: 3vw;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  font: 490 clamp(28px, 3.1vw, 57px)/1.2 var(--sans);
+  letter-spacing: -0.028em;
+}
+.blueRows button:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.blueRows button:hover {
+  background: #ffdf49;
+  padding-inline: 18px;
+}
+.blueRows button {
+  transition:
+    padding 0.35s,
+    background 0.35s;
+}
+.rowNo {
+  font: 400 14px var(--mono);
+}
+.blueRows svg {
+  margin-left: auto;
+  width: 1em;
+  height: 1em;
+  stroke-width: 1.35;
+}
+.blueAbout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--ink);
+  color: white;
+}
+.blueAbout img {
+  height: 100%;
+  min-height: 450px;
+  object-fit: cover;
+}
+.blueAbout > div {
+  padding: 7vw 6vw;
+}
+.blueAbout p {
+  font-size: clamp(18px, 1.5vw, 28px);
+  max-width: 25em;
+  margin: 25px 0 34px;
+  letter-spacing: -0.02em;
+}
+.blueAbout button {
+  background: #ffdf49;
+  color: #1234bc;
+}
+.blueAbout button:hover {
+  transform: translateY(-3px);
+}
+.d1[lang="am"] .blueTag p {
+  font-size: clamp(22px, 2vw, 38px);
+}
+@media (min-width: 1800px) {
+  .sky {
+    max-height: none;
+  }
+}
+@media (min-width: 871px) and (max-aspect-ratio: 6/5) {
+  .sky {
+    height: 89vw;
+    min-height: 750px;
+  }
+  .bottle {
+    height: 67%;
+  }
+  .seal {
+    top: 27.5vw;
+  }
+}
+@media (max-width: 870px) {
+  .sky {
+    height: 106vw;
+    min-height: 680px;
+  }
+  .bottle {
+    height: min(73%, 74vw);
+  }
+  .blueTag,
+  .bluePlaces {
+    bottom: 12%;
+  }
+  .blueTag p {
+    font-size: 3.15vw;
+  }
+  .bluePlaces {
+    width: 25vw;
+  }
+  .bluePlaces a {
+    font-size: 18px;
+  }
+  .blueServices {
+    display: block;
+    padding-block: 70px;
+  }
+  .blueServices h2 {
+    max-width: none;
+    margin-bottom: 36px;
+  }
+  .blueServices h2 svg {
+    width: 49px;
+    margin-bottom: 20px;
+  }
+  .blueAbout > div {
+    padding: 6vw 4vw;
+  }
+}
+@media (max-width: 650px) {
+  .sky {
+    min-height: 700px;
+    height: clamp(700px, 100svh, 1040px);
+    display: flex;
+    flex-direction: column;
+  }
+  .d1 .mast {
+    height: 72px;
+    flex: none;
+  }
+  .billboard {
+    position: relative;
+    inset: auto;
+    flex: 1;
+  }
+  .billboard h1 {
+    font-size: 29.8vw;
+    top: 1.4vh;
+  }
+  .seal {
+    width: 19vw;
+    right: 5%;
+    top: 24vw;
+  }
+  .bottle {
+    left: 53%;
+    height: min(109vw, 55%);
+    bottom: -1.5%;
+  }
+  .blueTag {
+    top: calc(30vw + 4svh);
+    bottom: auto;
+    gap: 14px;
+  }
+  .blueTag p {
+    font-size: clamp(23px, 6vw, 31px);
+    max-width: 9.8em;
+    text-wrap: balance;
+  }
+  .blueTag a {
+    font-size: 13px;
+    padding: 10px 16px;
+    gap: 10px;
+  }
+  .bluePlaces {
+    display: none;
+  }
+  .blueServices h2,
+  .blueAbout h2 {
+    font-size: 43px;
+  }
+  .blueRows button {
+    font-size: clamp(22px, 6.3vw, 34px);
+    gap: 16px;
+  }
+  .blueAbout {
+    display: block;
+  }
+  .blueAbout img {
+    min-height: 0;
+    width: 100%;
+  }
+  .blueAbout > div {
+    padding: 55px var(--edge);
+  }
+  .d1[lang="am"] .blueTag p {
+    font-size: 18px;
+  }
+}
+@media (max-width: 650px) and (max-aspect-ratio: 3/5) {
+  .bottle {
+    height: 62%;
+    left: 55%;
+  }
+}
+@media (min-width: 485px) and (max-width: 650px) and (max-height: 860px) {
+  .bottle {
+    left: 63%;
+    height: 54%;
+  }
+  .blueTag p {
+    font-size: 24px;
+    max-width: 9em;
+  }
+}
+@media (max-width: 650px) and (max-height: 735px) {
+  .blueTag p {
+    font-size: 21px;
+  }
+  .blueTag {
+    gap: 11px;
+  }
+  .bottle {
+    left: 58%;
+  }
+}

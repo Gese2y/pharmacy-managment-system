@@ -1,0 +1,661 @@
+import { useState } from "react";
+import Papa from "papaparse";
+import { z } from "zod";
+import { Upload, Plus, Download } from "lucide-react";
+import { useDash } from "./state";
+import { DataTable, download } from "./table";
+import {
+  format,
+  branches,
+  type Product,
+  type Branch,
+  type Batch,
+} from "./data";
+
+const columns = [
+  "Name",
+  "Barcode",
+  "Category",
+  "Cost",
+  "Price",
+  "Stock",
+  "Expiry",
+  "Shelf",
+  "Minimum",
+  "Rx",
+  "Controlled",
+  "Pack",
+  "VAT",
+];
+const amount = z.coerce.number().min(0).max(1000000).multipleOf(0.01);
+const quantity = z.coerce.number().int().min(0).max(999999);
+const flag = z
+  .string()
+  .toLowerCase()
+  .pipe(z.enum(["yes", "no"]))
+  .transform((v) => v === "yes");
+const spec = z.object({
+  Name: z.string().min(2).max(70),
+  Barcode: z.string().regex(/^[a-zA-Z0-9_-]{3,36}(\|[a-zA-Z0-9_-]{3,36})*$/),
+  Category: z.string().min(1).max(32),
+  Cost: amount,
+  Price: amount.positive(),
+  Stock: quantity,
+  Expiry: z.iso.date(),
+  Shelf: z.string().min(1).max(20),
+  Minimum: quantity,
+  Rx: flag,
+  Controlled: flag,
+  Pack: quantity.positive(),
+  VAT: z.enum(["0", "15"]),
+});
+type Item = z.infer<typeof spec>;
+function check(row: Item, products: Product[], today: string) {
+  if (row.Expiry <= today) return "Choose a future expiry date";
+  const codes = row.Barcode.toLowerCase().split("|");
+  if (
+    new Set(codes).size !== codes.length ||
+    products.some((p) => p.codes.some((c) => codes.includes(c.toLowerCase())))
+  )
+    return "Barcode already in use";
+  if (products.some((p) => p.name.toLowerCase() === row.Name.toLowerCase()))
+    return "Product already exists";
+}
+function product(row: Item, active = true): Product {
+  return {
+    name: row.Name,
+    codes: row.Barcode.split("|"),
+    category: row.Category,
+    price: Math.round(row.Price * 100),
+    cost: Math.round(row.Cost * 100),
+    pack: row.Pack,
+    tax: Number(row.VAT),
+    rx: row.Rx || row.Controlled,
+    controlled: row.Controlled,
+    active,
+  };
+}
+function useItems() {
+  const { sample, record, go, today, p } = useDash();
+  return (items: Item[], vendor: string, branch: Branch) => {
+    const added = items.map((row) => product(row));
+    const stock: Batch[] = items.map((row, index) => ({
+      id: sample.products.length + index,
+      key: "IN-" + crypto.randomUUID(),
+      branch,
+      qty: row.Stock,
+      days: (Date.parse(row.Expiry) - Date.parse(today)) / 86400000,
+      shelf: row.Shelf,
+      min: row.Minimum,
+      vendor,
+    }));
+    record(
+      {
+        stock: [...stock, ...sample.stock],
+        products: [...sample.products, ...added],
+      },
+      items.length === 1 ? "Product added" : "Products imported",
+      items.length === 1 ? added[0].name : String(items.length),
+      branch,
+    );
+    go(p.role === "Store keeper" ? "Inventory" : "Products");
+  };
+}
+function Location({
+  branch,
+  choose,
+  vendor,
+  select,
+}: {
+  branch: Branch;
+  choose: (v: Branch) => void;
+  vendor: string;
+  select: (v: string) => void;
+}) {
+  const { t, admin, sample } = useDash();
+  return (
+    <div className="formPair">
+      {admin && (
+        <label>
+          {t("Branch")}
+          <select
+            value={branch}
+            onChange={(e) => choose(Number(e.target.value) as Branch)}
+          >
+            {branches.map((b, i) => (
+              <option value={i} key={b}>
+                {t(b)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label>
+        {t("Supplier")}
+        <select value={vendor} onChange={(e) => select(e.target.value)}>
+          {sample.suppliers
+            .filter((v) => v.active || v.name === vendor)
+            .map((v) => (
+              <option key={v.name}>{v.name}</option>
+            ))}
+        </select>
+      </label>
+    </div>
+  );
+}
+export function Products() {
+  const { t, open, sample, p } = useDash();
+  const rows = sample.products
+    .map((item, id) => ({
+      item,
+      id,
+      stock: sample.stock.filter(
+        (b) => b.id === id && (p.scope === -1 || p.scope === b.branch),
+      ),
+    }))
+    .filter((v) => v.stock.length);
+  return (
+    <DataTable
+      title="Products"
+      grid={{
+        titles: [
+          "Product",
+          "Barcode",
+          "Category",
+          "Price (ETB)",
+          "Available units",
+          "Prescription",
+          "Status",
+        ],
+        rows: rows.map(({ item, stock }) => [
+          item.name,
+          item.codes.join(" · "),
+          item.category,
+          format(item.price, true),
+          stock.reduce((n, b) => n + (b.days > 0 ? b.qty : 0), 0),
+          item.controlled ? "Controlled" : item.rx ? "Yes" : "No",
+          item.active ? "Active" : "Archived",
+        ]),
+      }}
+      filter={2}
+      onSelect={(i) => open("Edit product", String(rows[i].id))}
+      actions={
+        <>
+          <button className="d-btn" onClick={() => open("Import products")}>
+            <Upload size={15} />
+            {t("Import CSV")}
+          </button>
+          <button className="d-btn primary" onClick={() => open("New product")}>
+            <Plus size={16} />
+            {t("New product")}
+          </button>
+        </>
+      }
+    />
+  );
+}
+export function ProductForm({ id }: { id: string }) {
+  const { sample, p, t, record, today, close, admin } = useDash();
+  const index = id === "" ? -1 : Number(id);
+  const current = sample.products[index];
+  const batches = sample.stock.filter(
+    (b) => b.id === index && (p.scope === -1 || b.branch === p.scope),
+  );
+  const [branch, choose] = useState<Branch>(
+    batches[0]?.branch ?? (p.scope === 1 ? 1 : 0),
+  );
+  const existing = batches.find((b) => b.branch === branch);
+  const [vendor, select] = useState(
+    existing?.vendor || sample.suppliers.find((v) => v.active)?.name || "",
+  );
+  const [error, fail] = useState("");
+  const add = useItems();
+  if (!vendor) return <p>{t("Add supplier")}</p>;
+  const input = (
+    key: string,
+    label: string,
+    initial?: number | string,
+    type = "text",
+    min = 0,
+  ) => (
+    <label>
+      {t(label)}
+      <input
+        name={key}
+        readOnly={!!current && !admin && ["Price", "Cost"].includes(key)}
+        defaultValue={initial}
+        type={type}
+        min={type === "date" ? today : min}
+        step={key === "Price" || key === "Cost" ? "0.01" : undefined}
+        required
+        maxLength={100}
+      />
+    </label>
+  );
+  return (
+    <form
+      className="d-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const form = new FormData(e.currentTarget);
+        if (current && !admin) {
+          form.set("VAT", String(current.tax));
+          if (current.rx) form.set("Rx", "on");
+          if (current.controlled) form.set("Controlled", "on");
+        }
+        const parsed = spec.safeParse({
+          Stock: "0",
+          Expiry: "2099-01-01",
+          ...Object.fromEntries(
+            [...form.entries()].map(([k, v]) => [k, String(v).trim()]),
+          ),
+          Controlled: form.has("Controlled") ? "yes" : "no",
+          Rx: form.has("Rx") ? "yes" : "no",
+        });
+        if (!parsed.success) {
+          fail(
+            t("Check field") +
+              " · " +
+              parsed.error.issues[0].path[0].toString(),
+          );
+          return;
+        }
+        const row = parsed.data;
+        const issue = check(
+          row,
+          sample.products.filter((_, i) => i !== index),
+          today,
+        );
+        if (issue) {
+          fail(t(issue));
+          return;
+        }
+        if (!current) return add([row], vendor, branch);
+        const next = product(row, form.has("active"));
+        if (!next.active && sample.queue.some((r) => r.items.includes(index))) {
+          fail(t("This product is on a waiting prescription."));
+          return;
+        }
+        const stock = sample.stock.map((b) =>
+          b.id === index && b.branch === branch
+            ? { ...b, min: row.Minimum, shelf: row.Shelf, vendor }
+            : b,
+        );
+        if (!existing)
+          stock.unshift({
+            key: "IN-" + crypto.randomUUID(),
+            id: index,
+            branch,
+            vendor,
+            qty: row.Stock,
+            shelf: row.Shelf,
+            min: row.Minimum,
+            days: (Date.parse(row.Expiry) - Date.parse(today)) / 86400000,
+          });
+        record(
+          {
+            products: sample.products.map((v, i) => (i === index ? next : v)),
+            stock,
+          },
+          "Product updated",
+          next.name,
+          branch,
+          current.name +
+            " · " +
+            format(current.price, true) +
+            " → " +
+            format(next.price, true),
+        );
+        close();
+      }}
+    >
+      <p>{t("Prices are per unit in ETB and include any selected VAT.")}</p>
+      {input("Name", "Product name", current?.name)}
+      <div className="formPair">
+        {input("Barcode", "Barcode", current?.codes.join("|"))}
+        {input("Category", "Category", current?.category || "Medicine")}
+      </div>
+      <small className="dim">{t("Separate additional barcodes with |")}</small>
+      <div className="formPair">
+        {input(
+          "Cost",
+          "Unit cost",
+          current ? current.cost / 100 : undefined,
+          "number",
+        )}
+        {input(
+          "Price",
+          "Selling price",
+          current ? current.price / 100 : undefined,
+          "number",
+          0.01,
+        )}
+      </div>
+      <div className="formPair">
+        {input("Pack", "Units per pack", current?.pack ?? 1, "number", 1)}
+        <label>
+          VAT
+          <select
+            disabled={!!current && !admin}
+            name="VAT"
+            defaultValue={current?.tax || 0}
+          >
+            <option value="0">0%</option>
+            <option value="15">15%</option>
+          </select>
+        </label>
+      </div>
+      <div className="choiceRow checks">
+        <label>
+          <input
+            disabled={!!current && !admin}
+            name="Rx"
+            type="checkbox"
+            defaultChecked={current?.rx}
+          />
+          {t("Prescription")}
+        </label>
+        <label>
+          <input
+            disabled={!!current && !admin}
+            name="Controlled"
+            type="checkbox"
+            defaultChecked={current?.controlled}
+          />
+          {t("Controlled")}
+        </label>
+        {current && (
+          <label>
+            <input
+              type="checkbox"
+              name="active"
+              defaultChecked={current.active}
+            />
+            {t("Active")}
+          </label>
+        )}
+      </div>
+      <h3>{t("Branch stock")}</h3>
+      <Location
+        branch={branch}
+        choose={(b) => {
+          choose(b);
+          select(batches.find((v) => v.branch === b)?.vendor || vendor);
+        }}
+        vendor={vendor}
+        select={select}
+      />
+      <div className="formPair" key={branch}>
+        {input("Shelf", "Shelf", existing?.shelf)}
+        {input("Minimum", "Reorder level", existing?.min ?? 10, "number")}
+      </div>
+      {!existing && (
+        <div className="formPair">
+          {input("Stock", "Opening stock", 0, "number")}
+          {input("Expiry", "Expiry", undefined, "date")}
+        </div>
+      )}
+      {current && admin && (
+        <small>{t("Product details apply to both branches.")}</small>
+      )}
+      {error && (
+        <p className="formError" role="alert">
+          {error}
+        </p>
+      )}
+      <button className="d-btn primary">
+        {t(current ? "Save changes" : "Add product")}
+      </button>
+    </form>
+  );
+}
+export function ImportProducts() {
+  const { t, p, sample, today } = useDash();
+  const [branch, choose] = useState<Branch>(p.scope === 1 ? 1 : 0);
+  const [vendor, select] = useState(
+    sample.suppliers.find((v) => v.active)?.name || "",
+  );
+  const [rows, set] = useState<Item[]>([]);
+  const [error, fail] = useState("");
+  const add = useItems();
+  if (!vendor) return <p>{t("Add supplier")}</p>;
+  async function parse(file?: File) {
+    set([]);
+    fail("");
+    if (!file) return;
+    if (file.size > 400000) {
+      fail(t("Choose a CSV with up to 250 products."));
+      return;
+    }
+    try {
+      const result = Papa.parse<Record<string, string>>(await file.text(), {
+        header: true,
+        skipEmptyLines: "greedy",
+        transform: (v) => v.trim(),
+      });
+      if (
+        !result.data.length ||
+        result.data.length > 250 ||
+        result.errors.length ||
+        columns.some((k) => !result.meta.fields?.includes(k))
+      ) {
+        fail(t("Use the template with 1–250 products."));
+        return;
+      }
+      const goods = [...sample.products];
+      const items: Item[] = [];
+      for (const [i, item] of result.data.entries()) {
+        const parsed = spec.safeParse(item);
+        const prefix = t("Row") + " " + (i + 2) + " · ";
+        if (!parsed.success || columns.some((c) => !item[c])) {
+          fail(
+            prefix +
+              t("Check field") +
+              " · " +
+              (!parsed.success
+                ? String(parsed.error.issues[0].path[0])
+                : columns.find((c) => !item[c])),
+          );
+          return;
+        }
+        const problem = check(parsed.data, goods, today);
+        if (problem) {
+          fail(prefix + t(problem));
+          return;
+        }
+        items.push(parsed.data);
+        goods.push(product(parsed.data));
+      }
+      set(items);
+    } catch {
+      fail(t("Could not read file"));
+    }
+  }
+  return (
+    <div className="d-form">
+      <p>
+        {t(
+          "Import new products with opening stock. Use the exact column names and sample values in the template.",
+        )}
+      </p>
+      <button
+        className="textLink"
+        onClick={() =>
+          download(
+            {
+              titles: columns,
+              rows: [
+                [
+                  "Sample soap",
+                  "740120",
+                  "Essentials",
+                  20,
+                  30,
+                  50,
+                  "2029-06-30",
+                  "A-1",
+                  10,
+                  "No",
+                  "No",
+                  6,
+                  15,
+                ],
+              ],
+            },
+            "Product template",
+          )
+        }
+      >
+        <Download size={16} />
+        {t("Download template")}
+      </button>
+      <Location
+        branch={branch}
+        choose={choose}
+        vendor={vendor}
+        select={select}
+      />
+      <label>
+        {t("CSV file")}
+        <input
+          type="file"
+          accept=".csv,text/csv"
+          onChange={(e) => parse(e.target.files?.[0])}
+        />
+      </label>
+      {error && (
+        <p role="alert" className="formError">
+          {error}
+        </p>
+      )}
+      {rows.length > 0 && (
+        <>
+          <strong>
+            {t("Products")} · {rows.length}
+          </strong>
+          {rows.slice(0, 4).map((r) => (
+            <div className="quickRow" key={r.Barcode}>
+              {r.Name}
+              <b>
+                {r.Stock} × {r.Price} ETB
+              </b>
+            </div>
+          ))}
+        </>
+      )}
+      <button
+        className="d-btn primary"
+        disabled={!rows.length}
+        onClick={() => add(rows, vendor, branch)}
+      >
+        {t("Import products")}
+      </button>
+    </div>
+  );
+}
+
+export function PurchaseForm() {
+  const { sample, t, stock, goods, record, go, orderValue } = useDash();
+  const [lines, set] = useState<
+    { id: number; qty: number; unitPrice: number }[]
+  >([]);
+  const [vendor, select] = useState(
+    sample.suppliers.find((v) => v.active)?.name || "",
+  );
+  if (!vendor || !stock.length) return <p>{t("No matching records")}</p>;
+  const options = [...new Set(stock.map((b) => b.id))].filter(
+    (id) => goods(id).active && !lines.some((l) => l.id === id),
+  );
+  const order = {
+    key: "PO-" + crypto.randomUUID(),
+    vendor,
+    lines,
+    branch: stock[0].branch,
+    status: "Draft",
+  };
+  return (
+    <>
+      <label className="d-form">
+        {t("Supplier")}
+        <select value={vendor} onChange={(e) => select(e.target.value)}>
+          {sample.suppliers
+            .filter((v) => v.active)
+            .map((v) => (
+              <option key={v.name}>{v.name}</option>
+            ))}
+        </select>
+      </label>
+      <form
+        className="d-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          const id = Number(data.get("id"));
+          if (options.includes(id))
+            set([
+              ...lines,
+              { id, qty: Number(data.get("qty")), unitPrice: goods(id).cost },
+            ]);
+        }}
+      >
+        <label>
+          {t("Product")}
+          <select name="id" required>
+            {options.map((id) => (
+              <option key={id} value={id}>
+                {goods(id).name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("Quantity")}
+          <input
+            type="number"
+            required
+            defaultValue={1}
+            name="qty"
+            min={1}
+            max={99999}
+          />
+        </label>
+        <button className="d-btn" disabled={!options.length}>
+          <Plus size={15} />
+          {t("Add item")}
+        </button>
+      </form>
+      <div>
+        {lines.map((l) => (
+          <button
+            className="quickRow"
+            key={l.id}
+            onClick={() => set(lines.filter((v) => v.id !== l.id))}
+          >
+            <span>
+              {goods(l.id).name}
+              <small>
+                {l.qty} × {format(l.unitPrice, true)} ETB
+              </small>
+            </span>
+            <span className="textLink">{t("Remove")}</span>
+          </button>
+        ))}
+      </div>
+      <button
+        className="d-btn primary"
+        disabled={!lines.length}
+        onClick={() => {
+          record(
+            { orders: [order, ...sample.orders] },
+            "Draft orders created",
+            order.key,
+            order.branch,
+          );
+          go("Purchasing", "Draft");
+        }}
+      >
+        {t("Create draft")} · {format(orderValue(order), true)} ETB
+      </button>
+    </>
+  );
+}

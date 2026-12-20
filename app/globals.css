@@ -1,0 +1,588 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter-tight";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/noto-sans-ethiopic";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/bodoni-moda/standard.css";
+@import "@fontsource-variable/bodoni-moda/standard-italic.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+:root {
+  scroll-behavior: smooth;
+  --am: "Noto Sans Ethiopic Variable";
+  --sans: "Inter Tight Variable", var(--am), sans-serif;
+  --ui: "DM Sans Variable", var(--am), sans-serif;
+  --mono: "IBM Plex Mono", var(--am), monospace;
+  --serif: "Bodoni Moda Variable", var(--am), serif;
+  --space: "Space Grotesk Variable", var(--am), sans-serif;
+  font-family: var(--ui);
+}
+.site {
+  --edge: 4vw;
+  --line: color-mix(in srgb, currentColor 23%, transparent);
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 16px/1.5 var(--ui);
+}
+button,
+a,
+summary {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    transform 0.25s;
+}
+svg {
+  flex: none;
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid #ea7919;
+  outline-offset: 4px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.skip {
+  position: fixed;
+  left: 16px;
+  top: 10px;
+  z-index: 99;
+  transform: translateY(-160%);
+  background: white;
+  color: black;
+  padding: 10px 16px;
+  border-radius: 60px;
+}
+.skip:focus {
+  transform: none;
+}
+.mast,
+.brand,
+.links,
+.endNav,
+.language > button,
+.mainVisit,
+.locales button,
+.menuButton,
+.panelTop,
+footer {
+  display: flex;
+  align-items: center;
+}
+.mast {
+  position: relative;
+  z-index: 6;
+  margin-inline: var(--edge);
+  height: 92px;
+  justify-content: space-between;
+  gap: 20px;
+  font-weight: 550;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+}
+.brand {
+  gap: 10px;
+  width: fit-content;
+  white-space: nowrap;
+  font: 700 29px/0.95 var(--sans);
+  letter-spacing: -0.045em;
+}
+.brand small {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.215em;
+  font: 600 10px/1 var(--ui);
+  letter-spacing: 0.205em;
+  margin: 5px 0 0 1px;
+}
+.brand svg {
+  width: 44px;
+  height: 44px;
+}
+.links {
+  gap: clamp(24px, 3vw, 60px);
+}
+.links > * {
+  padding-block: 10px;
+  position: relative;
+  white-space: nowrap;
+}
+.links > *:after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+.links > *:hover:after {
+  transform: scaleX(1);
+}
+.endNav {
+  gap: 25px;
+}
+.mainVisit {
+  min-height: 47px;
+  gap: 18px;
+  padding: 0 21px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  border-radius: 50px;
+}
+.mainVisit:hover,
+.panelAction:hover {
+  transform: translateY(-2px);
+}
+.language {
+  position: relative;
+}
+.language > button {
+  gap: 7px;
+  font-size: 14px;
+  padding-block: 10px;
+}
+.locales {
+  position: absolute;
+  top: 110%;
+  right: 0;
+  border: 1px solid #14171914;
+  box-shadow: 0 8px 28px #1b242018;
+  padding: 6px;
+  border-radius: 14px;
+  width: 151px;
+  background: white;
+  color: #1c2330;
+}
+.locales button {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  justify-content: space-between;
+}
+.locales button:hover {
+  background: #eef2f8;
+}
+.menuButton,
+.mobVisit {
+  display: none;
+}
+.concepts {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 5px;
+  background: #ffffffed;
+  color: #111827;
+  border: 1px solid #1a1b2918;
+  box-shadow:
+    0 5px 24px #10152220,
+    0 1px 4px #10152208;
+  border-radius: 48px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  backdrop-filter: blur(14px);
+}
+.concepts a,
+.concepts button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  border-radius: 32px;
+  font: 500 12px var(--mono);
+}
+.concepts button {
+  gap: 6px;
+  padding-inline: 12px;
+  color: #3e495d;
+}
+.concepts button span {
+  font: 600 13px var(--ui);
+}
+.concepts a {
+  width: 36px;
+}
+.concepts a:hover,
+.concepts button:hover {
+  background: #e3e8ee;
+}
+.concepts a[aria-current] {
+  background: #141826;
+  color: white;
+}
+.concepts.compact {
+  left: auto;
+  right: 12px;
+  transform: none;
+}
+.enter {
+  animation: enter 0.58s cubic-bezier(0.22, 0.74, 0.24, 1) both;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  width: min(510px, 100% - 24px);
+  max-height: 92svh;
+  color: var(--ink);
+  background: var(--bg);
+  overscroll-behavior: contain;
+  border-radius: 24px;
+}
+dialog[open] {
+  animation: enter 0.28s both;
+}
+dialog::backdrop {
+  background: #070a1f80;
+  backdrop-filter: blur(7px);
+}
+.panelBody {
+  padding: 32px 36px 38px;
+}
+.panelTop {
+  justify-content: space-between;
+  margin-bottom: 34px;
+}
+.panelTop .brand {
+  font-size: 21px;
+  cursor: default;
+  pointer-events: none;
+}
+.panelTop .brand small {
+  font-size: 7px;
+}
+.panelTop .brand svg {
+  width: 34px;
+  height: 34px;
+}
+.panelTop button,
+footer > a:last-child {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  width: 41px;
+  height: 41px;
+  border-radius: 50%;
+}
+.panelTop button:hover,
+footer > a:last-child:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+.panelBody h2 {
+  outline: none;
+  letter-spacing: -0.045em;
+  font: 550 41px/1.06 var(--sans);
+  margin-bottom: 20px;
+}
+.panelBody p,
+.index details p {
+  line-height: 1.65;
+  font-weight: 450;
+  opacity: 0.86;
+  text-wrap: pretty;
+}
+.panelAction,
+.return {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 15px;
+}
+.panelAction {
+  margin-top: 29px;
+  min-height: 48px;
+  padding: 0 22px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 30px;
+}
+.return {
+  margin-top: 20px;
+  gap: 8px;
+}
+.addresses {
+  margin-top: 24px;
+}
+.addresses a,
+.serviceList button,
+summary,
+.checklist label {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+  gap: 16px;
+  line-height: 1.35;
+}
+.addresses a > span,
+.serviceList span {
+  flex: 1;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.addresses small {
+  display: block;
+  font: 450 13px var(--ui);
+  margin-top: 4px;
+  opacity: 0.75;
+}
+.addresses a:hover,
+.serviceList button:hover {
+  transform: translateX(5px);
+}
+summary {
+  justify-content: space-between;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+details[open] svg {
+  transform: rotate(45deg);
+}
+details p {
+  padding-bottom: 20px;
+  font-size: 15px;
+  max-width: 58ch;
+}
+.checklist label {
+  cursor: pointer;
+}
+.checklist input {
+  width: 21px;
+  height: 21px;
+  accent-color: var(--ink);
+  flex: none;
+}
+.checklist input:checked + span {
+  text-decoration: line-through;
+  opacity: 0.58;
+}
+footer {
+  gap: 42px;
+  padding: 50px var(--edge) 104px;
+}
+footer .brand {
+  margin-right: auto;
+}
+.site[lang="am"]
+  :is(
+    p,
+    h1:not([lang="en"]),
+    h2,
+    .options button,
+    .destinations button,
+    .folio span,
+    .spectral,
+    .blueRows button,
+    summary
+  ) {
+  font-family: var(--am), var(--ui);
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+.site[lang="am"] p {
+  line-height: 1.75;
+}
+@media (max-width: 1050px) {
+  .mast {
+    font-size: 14px;
+    height: 82px;
+  }
+  .endNav,
+  .links {
+    gap: 20px;
+  }
+  .mainVisit {
+    gap: 10px;
+    min-height: 43px;
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 870px) {
+  .mast {
+    height: 75px;
+  }
+  .menuButton {
+    display: flex;
+    justify-content: center;
+    width: 34px;
+    height: 44px;
+  }
+  .links {
+    display: none;
+  }
+  .links.visible {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: absolute;
+    top: 96%;
+    right: 0;
+    background: var(--bg);
+    color: var(--ink);
+    width: min(310px, 100%);
+    padding: 14px 23px;
+    gap: 0;
+    border-radius: 16px;
+    box-shadow: 0 13px 48px #0002;
+    border: 1px solid var(--line);
+  }
+  .links.visible > * {
+    text-align: left;
+    padding: 14px 0;
+    font: 550 16px var(--ui);
+  }
+  .links.visible > * + * {
+    border-top: 1px solid var(--line);
+  }
+  .links.visible .mobVisit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 650px) {
+  .site {
+    --edge: 5.4vw;
+  }
+  .brand {
+    font-size: 23px;
+    gap: 7px;
+  }
+  .brand small {
+    font-size: 8px;
+    margin-top: 4px;
+  }
+  .brand svg {
+    width: 36px;
+    height: 36px;
+  }
+  .mast {
+    height: 70px;
+    gap: 8px;
+  }
+  .endNav {
+    gap: 14px;
+  }
+  .language > button {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .mainVisit {
+    display: none;
+  }
+  .concepts {
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .panelBody {
+    padding: 24px;
+  }
+  .panelBody h2 {
+    font-size: 32px;
+  }
+  .panelBody p {
+    font-size: 15px;
+  }
+  footer {
+    padding-block: 40px 92px;
+    gap: 15px;
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  footer .brand {
+    margin-right: auto;
+  }
+  footer > a:last-child {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.concepts .showDashboard {
+  color: #1031ba;
+  padding: 0 8px;
+  background: #e4efff;
+  border-radius: 50%;
+}
+.concepts .showDashboard:hover {
+  background: #cfddff;
+}
+
+.siteNotice {
+  background: var(--ink);
+  color: var(--bg);
+  text-align: center;
+  padding: 10px 4vw;
+  font: 550 14px/1.4 var(--ui);
+  overflow-wrap: anywhere;
+}
+.site .contactNumber {
+  font-weight: 620;
+  text-decoration: underline;
+  padding: 6px 0 16px;
+  border: none;
+}
+.site .addresses small {
+  white-space: normal;
+}
+.site
+  :is(
+    h1,
+    h2,
+    p,
+    .addresses,
+    summary,
+    .serviceList button,
+    .bluePlaces a,
+    .blueRows button,
+    .index details
+  ) {
+  overflow-wrap: anywhere;
+}
+.billboard h1 {
+  white-space: nowrap;
+}
+.bottle img {
+  max-width: 80vw;
+  object-fit: contain;
+  object-position: bottom;
+}

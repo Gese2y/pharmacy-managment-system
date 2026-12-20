@@ -1,0 +1,315 @@
+.d4 {
+  --bg: #070b14;
+  --ink: #f3f6ff;
+  --edge: 5vw;
+  --mint: #abfff0;
+}
+.space {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 38% 54% at 69% 49%, #27235f90, transparent 95%),
+    radial-gradient(ellipse 19% 26% at 60% 72%, #18545977, transparent), #070b14;
+  min-height: 100svh;
+}
+.space:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(
+    circle,
+    #b8b6e425 0.8px,
+    transparent 1.15px
+  );
+  background-size: 32px 32px;
+  mask-image: linear-gradient(90deg, transparent 20%, black);
+}
+.d4 .mast {
+  border-bottom: 1px solid #e9ecff26;
+}
+.d4 .brand {
+  font-family: var(--space);
+  font-weight: 550;
+}
+.d4 .brand svg,
+.options button:hover,
+.options button:focus-visible {
+  color: var(--mint);
+}
+.d4 .mainVisit,
+.d4 .panelAction,
+.orbGo {
+  background: var(--mint);
+  color: #060e1b;
+}
+.d4 .concepts {
+  background: #151929ee;
+  color: white;
+  border-color: #ffffff29;
+}
+.d4 .concepts button {
+  color: #ebeeff;
+}
+.d4 .concepts a:hover,
+.d4 .concepts button:hover {
+  background: #ffffff2a;
+}
+.d4 .concepts a[aria-current] {
+  background: #fff;
+  color: black;
+}
+.orbital {
+  display: flex;
+  align-items: center;
+  min-height: calc(100svh - 92px);
+  position: relative;
+  padding: 65px 0 105px 7vw;
+}
+.chooser {
+  position: relative;
+  width: 38vw;
+  z-index: 2;
+}
+.chooser h1 {
+  font: 430 clamp(64px, 6.35vw, 130px)/0.99 var(--sans);
+  letter-spacing: -0.026em;
+  margin: 30px 0 42px;
+  max-width: 6.25em;
+  text-wrap: balance;
+}
+.spectral,
+.controls,
+.controls span,
+.orbBack,
+.orbGo,
+.options button {
+  display: flex;
+  align-items: center;
+}
+.spectral,
+.controls {
+  font: 400 12px var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  gap: 13px;
+  color: var(--mint);
+}
+.spectral span {
+  width: 7px;
+  height: 7px;
+  background: var(--mint);
+  border-radius: 50%;
+  box-shadow: 0 0 14px #9bffedd9;
+}
+.options {
+  width: min(100%, 480px);
+}
+.options button {
+  width: 100%;
+  text-align: left;
+  gap: 23px;
+  min-height: clamp(56px, 4.7vw, 88px);
+  font-size: clamp(18px, 1.47vw, 33px);
+  font-weight: 430;
+  letter-spacing: -0.025em;
+  border-top: 1px solid var(--line);
+}
+.options button:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.options small {
+  font: 400 12px var(--mono);
+  color: #b4bbcd;
+}
+.options svg {
+  margin-left: auto;
+  color: #ced6ed;
+  transition: transform 0.3s;
+}
+.options button:hover svg {
+  color: var(--mint);
+  transform: rotate(45deg);
+}
+.chooser p {
+  font-size: clamp(17px, 1.3vw, 24px);
+  font-weight: 430;
+  max-width: 25em;
+  color: #c8d2e6;
+  line-height: 1.58;
+}
+.orbBack {
+  gap: 12px;
+  color: var(--mint);
+}
+.orbGo {
+  gap: 26px;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 15px 22px;
+  border-radius: 38px;
+  margin-top: 32px;
+}
+.instrument {
+  position: absolute;
+  right: 2.4%;
+  top: 0;
+  bottom: 42px;
+  width: 54%;
+  display: grid;
+  place-items: center;
+}
+.instrument:before,
+.instrument:after {
+  content: "";
+  width: 88%;
+  aspect-ratio: 1;
+  max-width: 73svh;
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  border: 1px solid #aaacfe1f;
+}
+.instrument:after {
+  width: 77%;
+  max-width: 63svh;
+  border-style: dashed;
+}
+.stage {
+  position: absolute;
+  inset: 2% 2% 7%;
+  display: grid;
+  place-items: center;
+}
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.stage canvas:active {
+  cursor: grabbing;
+}
+.backup {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: contain;
+}
+.stage.active .backup,
+.instrument:not(:has(.stage.active)) .controls {
+  display: none;
+}
+.controls {
+  position: absolute;
+  bottom: 6%;
+  gap: 17px;
+  color: #d7dbf0;
+  font-size: 11px;
+}
+.controls span {
+  gap: 9px;
+}
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.controls button:hover {
+  background: #fff2;
+}
+.d4 dialog {
+  background: #13172a;
+  border: 1px solid #ffffff24;
+}
+.d4[lang="am"] .chooser h1 {
+  font-size: 4.8vw;
+  line-height: 1.25;
+  max-width: none;
+}
+@media (max-width: 1050px) {
+  .orbital {
+    padding-left: 5vw;
+  }
+  .chooser {
+    width: 42vw;
+  }
+  .instrument {
+    right: 0;
+    width: 55%;
+  }
+  .chooser h1 {
+    font-size: 6.9vw;
+  }
+}
+@media (max-width: 750px) {
+  .orbital {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 var(--edge) 94px;
+    min-height: 0;
+  }
+  .instrument {
+    position: relative;
+    right: auto;
+    width: 100%;
+    height: clamp(280px, 42svh, 450px);
+    bottom: auto;
+  }
+  .stage {
+    inset: 0 0 5%;
+  }
+  .instrument:before {
+    width: min(85%, 36svh);
+  }
+  .instrument:after {
+    width: min(75%, 32svh);
+  }
+  .controls {
+    bottom: 5px;
+    right: 0;
+    gap: 9px;
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .controls span {
+    display: none;
+  }
+  .chooser {
+    width: 100%;
+    margin-top: 12px;
+  }
+  .chooser h1 {
+    max-width: none;
+    font-size: clamp(32px, 8.7vw, 57px);
+    margin: 14px 0 24px;
+  }
+  .d4[lang="am"] .chooser h1 {
+    font-size: 7vw;
+  }
+  .options {
+    width: 100%;
+    max-width: none;
+  }
+  .options button {
+    font-size: 17px;
+    min-height: 49px;
+    gap: 17px;
+  }
+  .spectral {
+    font-size: 10px;
+  }
+  .space {
+    background: radial-gradient(ellipse 56% 36% at 50% 30%, #232457, #070b14);
+  }
+  .space:before {
+    mask-image: linear-gradient(black, transparent 70%);
+  }
+}

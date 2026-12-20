@@ -1,0 +1,1095 @@
+.pharmacy {
+  --navy: #14213d;
+  --sub: #627088;
+  --border: #e0e6ef;
+  --r: 16px;
+  --pad: clamp(22px, 2.55vw, 56px);
+  --gap: clamp(17px, 1.62vw, 30px);
+  background: #f6f8fc;
+}
+.pharmacy .rail {
+  background: white;
+  border-color: var(--border);
+  padding-bottom: 12px;
+}
+.pharmacy .rail .brand {
+  min-height: 80px;
+  margin-left: 10%;
+}
+.pharmacy .rail nav p {
+  color: #818b9d;
+  font: 650 10.5px var(--ui);
+  letter-spacing: 0.09em;
+}
+.pharmacy .rail nav button,
+.pharmacy .d-setting {
+  color: #485670;
+  border-radius: 10px;
+  font-weight: 520;
+  gap: 13px;
+  min-height: 39px;
+  height: clamp(39px, 4.8vh, 51px);
+}
+.pharmacy .rail nav button[aria-current],
+.pharmacy .rail nav button:hover,
+.pharmacy .d-setting:hover {
+  background: #eaf1ff;
+  color: var(--blue);
+  box-shadow: none;
+  font-weight: 660;
+}
+.pharmacy .rail .signal {
+  font-size: 11px;
+  justify-content: flex-start;
+  padding-left: 16px;
+}
+.pharmacy .rail nav b {
+  background: #edf3ff;
+}
+.pharmacy .dashHead {
+  height: 70px;
+  gap: 15px;
+}
+.pharmacy .dashHead .avatar img {
+  object-position: 44% center;
+}
+.postName,
+.dayHead,
+.captionLine,
+.phLocation,
+.counterHead,
+.lookupRow,
+.lookupBox label,
+.results button,
+.rxPerson,
+.rxIdentity,
+.rxTabs,
+.alertLine,
+.watchLine,
+.shiftNumbers,
+.rxStatus,
+.counterHead h2 {
+  display: flex;
+  align-items: center;
+}
+.postName {
+  gap: 9px;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.postName i {
+  width: 7px;
+  height: 7px;
+  background: #12b27b;
+  border-radius: 50%;
+  margin-left: 13px;
+}
+.postName i.offline {
+  background: #e57822;
+}
+.pharmacy .layoutSwitch {
+  border-radius: 9px;
+  padding: 2px;
+  background: #f5f7fb;
+}
+.pharmacy .layoutSwitch a {
+  border-radius: 7px;
+  font-weight: 600;
+}
+.pharmacy .layoutSwitch small {
+  display: none;
+}
+.pharmacy .layoutSwitch span {
+  display: inline;
+}
+.pharmacy .bell {
+  border: 0;
+}
+.pharmacy .headEnd {
+  gap: 15px;
+}
+.pharmacy .profile {
+  padding-left: 20px;
+}
+.pharmacy .who > span:nth-child(2),
+.pharmacy .who > svg {
+  display: block;
+}
+.pharmacy .d-btn {
+  border-radius: 10px;
+}
+.pharmacy main {
+  max-width: 1610px;
+}
+.dayHead,
+.counterHead,
+.rxIdentity {
+  justify-content: space-between;
+  gap: 15px;
+}
+.dayHead {
+  padding: clamp(22px, 2vw, 44px) 0;
+}
+.pharmacy .dayHead h1 {
+  font-size: clamp(29px, 2.3vw, 42px);
+  letter-spacing: -0.035em;
+}
+.captionLine {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--sub);
+  gap: 14px;
+}
+.ledger .phLocation {
+  display: none;
+}
+.saleNow {
+  font-size: 14px;
+  min-height: 45px;
+  padding: 0 17px;
+  gap: 10px;
+  box-shadow: 0 3px 5px #123abb13;
+}
+.saleNow kbd,
+.lookupBox kbd {
+  font: 500 11px var(--mono);
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+.saleNow kbd {
+  background: #ffffff21;
+  border: 1px solid #ffffff3d;
+  margin-left: 8px;
+}
+.lookupRow {
+  gap: 15px;
+  margin-bottom: var(--gap);
+}
+.lookup {
+  flex: 1;
+  position: relative;
+  background: linear-gradient(106deg, #e2eeff, #c6dfff);
+  border: 1px solid #ccdef7;
+  border-radius: var(--r);
+  padding: clamp(20px, 1.8vw, 34px) clamp(25px, 2.3vw, 50px);
+  color: var(--blue);
+  min-width: 0;
+}
+.lookup h2 {
+  font-size: clamp(21px, 1.7vw, 32px);
+  letter-spacing: -0.025em;
+  margin-bottom: 15px;
+}
+.lookup > img {
+  height: 96%;
+  max-width: 33%;
+  object-fit: contain;
+  position: absolute;
+  right: 4.5%;
+  bottom: 1%;
+  pointer-events: none;
+}
+.lookupBox {
+  position: relative;
+  width: 65%;
+  max-width: 800px;
+}
+.lookupBox label {
+  gap: 12px;
+  background: white;
+  height: 51px;
+  border-radius: 11px;
+  border: 1px solid #d2dff2;
+  padding: 0 16px;
+  box-shadow: 0 3px 10px #082da807;
+  color: #566a8f;
+}
+.lookupBox label > svg:first-child {
+  color: var(--blue);
+}
+.lookupBox label:focus-within {
+  outline: 2px solid #2851da;
+  outline-offset: 1px;
+}
+.lookupBox kbd {
+  background: #f6f8fb;
+  border: 1px solid var(--border);
+  color: var(--sub);
+  white-space: nowrap;
+}
+.lookupBox input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 14px;
+  color: var(--navy);
+  outline: none !important;
+}
+.results {
+  position: absolute;
+  top: calc(100% + 7px);
+  z-index: 3;
+  left: 0;
+  right: 0;
+  padding: 6px;
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 13px;
+  color: var(--navy);
+  box-shadow: 0 12px 48px #12264d22;
+  max-height: min(50svh, 385px);
+  overflow: auto;
+}
+.results button {
+  width: 100%;
+  padding: 11px;
+  text-align: left;
+  gap: 10px;
+  font-weight: 620;
+  border-radius: 8px;
+}
+.results button.active,
+.results button:hover {
+  background: #eff5ff;
+}
+.results b {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.results small,
+.rxIdentity small {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 450;
+  margin-top: 3px;
+}
+.counterColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+  gap: var(--gap);
+}
+.boardSheet {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 1px 3px #0e245004;
+  padding: 0 clamp(17px, 1.65vw, 32px) 6px;
+}
+.counterHead {
+  min-height: clamp(64px, 4.85vw, 92px);
+}
+.counterHead h2 {
+  gap: 10px;
+  font-size: clamp(19px, 1.42vw, 26px);
+  font-weight: 620;
+  letter-spacing: -0.027em;
+}
+.counterHead h2 span {
+  background: #eaf1ff;
+  color: var(--blue);
+  font: 650 12px var(--ui);
+  min-width: 24px;
+  padding: 3px 7px;
+  text-align: center;
+  border-radius: 8px;
+}
+.counterHead .textLink {
+  font-size: 13px;
+  font-weight: 570;
+  gap: 6px;
+}
+.rxLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) 0.62fr 0.7fr 16px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+  min-height: clamp(65px, 4.8vw, 93px);
+  flex: 1;
+}
+.rxLine.labels {
+  flex: none;
+  color: var(--sub);
+  font-size: 12px;
+  min-height: 35px;
+  font-weight: 520;
+  background: #f7f9fd;
+  border-radius: 7px;
+  padding-inline: 10px;
+}
+button.rxLine {
+  padding-inline: 10px;
+  flex: none;
+}
+.rxLine:not(.labels) + .rxLine,
+.alertLine + .alertLine,
+.watchLine + .watchLine {
+  border-top: 1px solid #e9edf4;
+}
+button.rxLine:hover,
+button.alertLine:hover,
+button.watchLine:hover {
+  color: var(--blue);
+  background: #f7faff;
+}
+.rxLine > svg,
+.alertLine > svg,
+.watchLine > svg {
+  color: #8895a9;
+}
+.rxPerson,
+.alertLine {
+  gap: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+.monogram {
+  font: 630 12px var(--ui);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  flex: none;
+  background: #e2ecff;
+  color: #2453c7;
+}
+.mono1 {
+  background: #e1f6ef;
+  color: #127664;
+}
+.mono2 {
+  background: #ffefdc;
+  color: #a25b16;
+}
+.mono3 {
+  background: #ebe6ff;
+  color: #6044a9;
+}
+.mono4 {
+  background: #fce5ed;
+  color: #aa416a;
+}
+.rxPerson small,
+.alertLine small {
+  display: block;
+  color: var(--sub);
+  font-weight: 450;
+  font-size: 12px;
+  letter-spacing: 0;
+  margin-top: 3px;
+  white-space: nowrap;
+}
+.rxPerson i {
+  font-style: normal;
+  margin-inline: 2px;
+}
+.arrival {
+  color: #59647b;
+  font-size: 13px;
+}
+.rxStatus {
+  font-size: 12px;
+  justify-self: start;
+  white-space: nowrap;
+  border-radius: 30px;
+  padding: 5px 10px;
+  font-weight: 600;
+  gap: 7px;
+}
+.rxStatus i,
+.alertLine i {
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  display: inline-block;
+  border-radius: 50%;
+}
+.rxStatus.review {
+  background: #fff3d9;
+  color: #97600e;
+}
+.rxStatus.filling {
+  background: #e7f0ff;
+  color: #2354be;
+}
+.rxStatus.done {
+  background: #def6ec;
+  color: #087552;
+}
+.alertLine {
+  width: 100%;
+  flex: 1;
+  min-height: 68px;
+  font-size: 14px;
+}
+.alertLine .pack {
+  height: 45px;
+  width: 45px;
+  border-radius: 11px;
+  background: #f3f6fb;
+}
+.alertLine small {
+  color: #975907;
+  font-weight: 520;
+}
+.alertLine .critical {
+  color: #be3e39;
+}
+.alertLine i {
+  margin-right: 7px;
+  vertical-align: 2px;
+}
+.alertLine > svg:last-child {
+  margin-left: auto;
+}
+.ledger .shiftSheet {
+  margin-top: var(--gap);
+}
+.shiftNumbers {
+  padding: 1px 0 19px;
+}
+.shiftNumbers > div {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.shiftNumbers > div + div {
+  padding-left: 4vw;
+  border-left: 1px solid var(--border);
+}
+.shiftNumbers span {
+  color: var(--sub);
+  font-size: 13px;
+}
+.shiftNumbers strong {
+  font: 610 27px var(--sans);
+  letter-spacing: -0.03em;
+}
+.shiftNumbers small {
+  font: 570 13px var(--ui);
+}
+.rxTabs {
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 15px;
+}
+.rxTabs button {
+  font-size: 13px;
+  color: #52647f;
+  padding: 8px 15px;
+  border-radius: 8px;
+  font-weight: 590;
+}
+.rxTabs button[aria-pressed="true"],
+.rxTabs button:hover {
+  background: #e7efff;
+  color: #1031ba;
+}
+.rxTabs.pages {
+  width: fit-content;
+  background: white;
+  padding: 5px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+}
+.counterSide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+.vista.pharmacy {
+  --pad: clamp(25px, 5vw, 104px);
+  background: #f4f8ff;
+}
+.vista.pharmacy .dashHead {
+  height: 80px;
+  gap: 1.4vw;
+}
+.vista.pharmacy .headEnd {
+  margin-left: 0;
+}
+.vista.pharmacy .dayHead {
+  padding: clamp(26px, 2.8vw, 55px) 0;
+}
+.vista .phLocation {
+  gap: 6px;
+  border-right: 1px solid #cad6e8;
+  padding-right: 14px;
+}
+.vista .lookup {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.vista .lookupBox {
+  width: 100%;
+  max-width: none;
+}
+.vista .lookupRow {
+  gap: 16px;
+}
+.vista .lookupBox label,
+.vista .saleNow {
+  height: 55px;
+  border-radius: 14px;
+}
+.vista .lookupBox input {
+  font-size: 15px;
+}
+.vista .saleNow {
+  padding: 0 26px;
+}
+.vista .counterColumns {
+  grid-template-columns: minmax(0, 1.9fr) minmax(310px, 1fr);
+}
+.vista .boardSheet {
+  border-radius: 20px;
+  padding-inline: clamp(20px, 2vw, 40px);
+}
+.vista .counterHead {
+  min-height: 75px;
+}
+.vista .rxLine {
+  min-height: 76px;
+}
+.vista .rxLine.labels {
+  min-height: 42px;
+}
+.counterSide .shiftSheet {
+  background: linear-gradient(120deg, #1031ba, #2149d2);
+  border: none;
+  color: white;
+}
+.counterSide .shiftSheet :is(span, .textLink) {
+  color: white;
+}
+.counterSide .shiftNumbers {
+  padding: 7px 0 22px;
+}
+.counterSide .shiftNumbers strong {
+  font-size: clamp(26px, 2.4vw, 48px);
+}
+.counterSide .shiftNumbers span {
+  color: #e3edff;
+}
+.counterSide .shiftNumbers > div + div {
+  border-color: #ffffff3d;
+  padding-left: 2vw;
+  flex: 0.65;
+}
+.counterSide .alertSheet {
+  flex: 1;
+  padding-bottom: 14px;
+}
+.watchLine {
+  gap: 13px;
+  text-align: left;
+  min-height: 55px;
+  flex: 1;
+  font-weight: 560;
+}
+.watchLine b {
+  margin-left: auto;
+  font-size: 17px;
+}
+.watchLine > svg:first-child {
+  color: #c84c40;
+}
+.watchLine:nth-child(3) > svg:first-child,
+.watchLine:nth-child(4) > svg:first-child {
+  color: #c27915;
+}
+@media (max-width: 1360px) {
+  .vista.pharmacy .headEnd {
+    gap: 10px;
+  }
+  .vista.pharmacy .who > span:nth-child(2),
+  .vista.pharmacy .who > svg {
+    display: none;
+  }
+  .pharmacy .profile {
+    padding-left: 13px;
+  }
+}
+@media (max-width: 1180px) {
+  .pharmacy .rail nav button,
+  .pharmacy .d-setting {
+    font-size: 13px;
+    gap: 10px;
+  }
+  .pharmacy .who > span:nth-child(2),
+  .pharmacy .who > svg,
+  .vista.pharmacy .layoutSwitch span {
+    display: none;
+  }
+  .vista.pharmacy {
+    --pad: 3.5vw;
+  }
+  .pharmacy .headEnd {
+    gap: 9px;
+  }
+  .counterColumns {
+    grid-template-columns: minmax(0, 1.5fr) minmax(282px, 1fr);
+  }
+  .rxLine {
+    font-size: 13px;
+    gap: 7px;
+    grid-template-columns: minmax(0, 1.46fr) 0.54fr 0.75fr 15px;
+  }
+  .rxPerson,
+  .alertLine {
+    gap: 9px;
+  }
+  .counterHead .textLink {
+    font-size: 12px;
+  }
+  .counterHead h2 {
+    font-size: 18px;
+  }
+  .rxStatus {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  .rxLine.labels,
+  button.rxLine {
+    padding-inline: 4px;
+  }
+  .alertLine {
+    font-size: 13px;
+  }
+}
+@media (max-width: 1020px) {
+  .pharmacy {
+    --pad: 2.6vw;
+    --gap: 14px;
+  }
+  .pharmacy .headEnd {
+    margin-left: auto;
+  }
+  .pharmacy .postName {
+    display: none;
+  }
+  .pharmacy .profile {
+    padding-left: 10px;
+  }
+  .ledger.pharmacy .layoutSwitch span {
+    display: none;
+  }
+  .pharmacy .dashHead,
+  .vista.pharmacy .dashHead {
+    height: 67px;
+  }
+  .vista .counterColumns {
+    grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  }
+  .counterColumns {
+    grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+  }
+  .vista .boardSheet,
+  .boardSheet {
+    padding-inline: 14px;
+  }
+  .vista .rxLine,
+  .rxLine {
+    font-size: 13px;
+    min-height: 69px;
+  }
+  .rxPerson small,
+  .alertLine small {
+    font-size: 11px;
+  }
+  .rxLine {
+    grid-template-columns: 1fr 0.65fr 15px;
+  }
+  .rxLine .arrival,
+  .rxLine.labels span:nth-child(2) {
+    display: none;
+  }
+  .rxTabs button {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .vista .counterHead {
+    min-height: 65px;
+  }
+  .vista .shiftSheet .textLink svg {
+    display: none;
+  }
+  .lookupBox {
+    width: 71%;
+  }
+  .lookup > img {
+    right: 1.4%;
+    max-width: 31%;
+  }
+  .captionLine .dashDates {
+    font-size: 12px;
+  }
+}
+@media (max-width: 740px) {
+  .pharmacy,
+  .vista.pharmacy {
+    --pad: 4vw;
+  }
+  .pharmacy .dashHead,
+  .vista.pharmacy .dashHead {
+    height: 61px;
+    gap: 7px;
+  }
+  .pharmacy .dashHead .profile {
+    border: 0;
+    padding: 0;
+  }
+  .pharmacy .headEnd {
+    gap: 8px;
+  }
+  .pharmacy .bell {
+    display: flex;
+  }
+  .pharmacy .layoutSwitch small {
+    display: block;
+    padding: 0 4px;
+    font-size: 10px;
+  }
+  .vista.pharmacy .dashHead > .d-search {
+    display: none;
+  }
+  .pharmacy .d-lang {
+    width: auto;
+    padding: 0 3px;
+  }
+  .counterColumns,
+  .vista .counterColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dayHead,
+  .vista .dayHead {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 21px 0;
+  }
+  .pharmacy .dayHead h1 {
+    font-size: 25px;
+  }
+  .captionLine {
+    font-size: 12px;
+    margin-top: 6px;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .captionLine .dashDates {
+    font-size: 11px;
+  }
+  .captionLine .dashDates svg {
+    display: none;
+  }
+  .ledger .phLocation {
+    display: flex;
+    gap: 5px;
+  }
+  .captionLine .phLocation {
+    padding-right: 7px;
+    border-right: 1px solid #cdd7e5;
+    font-size: 11px;
+  }
+  .saleNow {
+    min-height: 40px;
+    border-radius: 10px;
+    gap: 5px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .saleNow kbd,
+  .lookupBox kbd {
+    display: none;
+  }
+  .lookup {
+    padding: 17px;
+  }
+  .lookupBox {
+    width: 100%;
+  }
+  .lookup h2 {
+    font-size: 20px;
+    margin: 5px 0 17px;
+  }
+  .lookup > img {
+    height: 66px;
+    right: 8px;
+    top: -5px;
+    bottom: auto;
+    max-width: 30%;
+  }
+  .lookupBox label,
+  .vista .lookupBox label {
+    height: 46px;
+    gap: 9px;
+    padding: 0 12px;
+  }
+  .lookupBox input,
+  .vista .lookupBox input {
+    font-size: 13px;
+  }
+  .results button {
+    font-size: 12px;
+  }
+  .results button .pack {
+    display: none;
+  }
+  .results b {
+    font-size: 11px;
+  }
+  .rxLine,
+  .vista .rxLine {
+    grid-template-columns: minmax(0, 1fr) auto 16px;
+    min-height: 66px;
+    font-size: 13px;
+  }
+  .rxLine.labels,
+  .vista .rxLine.labels {
+    display: none;
+  }
+  .counterHead,
+  .vista .counterHead {
+    min-height: 63px;
+  }
+  .counterHead h2 {
+    gap: 6px;
+    font-size: 18px;
+  }
+  .counterHead .textLink {
+    font-size: 12px;
+  }
+  .rxTabs {
+    gap: 3px;
+    margin-bottom: 5px;
+  }
+  .rxTabs button {
+    padding-inline: 9px;
+  }
+  .rxLine .monogram {
+    width: 33px;
+    height: 33px;
+    font-size: 11px;
+  }
+  .shiftNumbers strong {
+    font-size: 20px;
+  }
+  .shiftNumbers span {
+    font-size: 11px;
+  }
+  .shiftNumbers small {
+    font-size: 10px;
+  }
+  .shiftNumbers > div + div {
+    padding-left: 2vw;
+  }
+  .shiftNumbers > div:first-child {
+    flex: 1.22;
+  }
+  .vista .lookupRow {
+    gap: 8px;
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .vista .saleNow {
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+  }
+  .vista .counterSide {
+    flex-direction: column-reverse;
+  }
+  .pharmacy .d-foot {
+    padding: 23px 0;
+    font-size: 11px;
+  }
+}
+@media (max-width: 540px) {
+  .dayHead {
+    position: relative;
+    display: block;
+  }
+  .dayHead > div {
+    width: 100%;
+  }
+  .pharmacy .dayHead h1 {
+    font-size: clamp(20px, 5.6vw, 26px);
+    max-width: calc(100% - 101px);
+  }
+  .captionLine {
+    margin-top: 14px;
+  }
+  .captionLine .dashDates,
+  .captionLine .phLocation {
+    font-size: 10.5px;
+  }
+  .saleNow,
+  .vista .saleNow {
+    position: absolute;
+    top: 16px;
+    right: 0;
+    min-height: 35px;
+    height: 35px;
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  .saleNow svg {
+    width: 15px;
+  }
+  .counterHome {
+    position: relative;
+  }
+  .vista .saleNow {
+    top: 15px;
+  }
+  .rxStatus {
+    font-size: 10.5px;
+  }
+  .counterHead {
+    gap: 5px;
+  }
+  .boardSheet,
+  .vista .boardSheet {
+    padding-inline: 12px;
+  }
+  .rxPerson {
+    gap: 8px;
+  }
+  .rxLine.labels,
+  button.rxLine {
+    padding-inline: 1px;
+  }
+  .results {
+    min-width: 100%;
+  }
+}
+@media (max-width: 390px) {
+  .pharmacy .headEnd {
+    gap: 5px;
+  }
+  .counterHead h2 {
+    font-size: 16px;
+  }
+  .counterHead .textLink svg {
+    display: none;
+  }
+  .pharmacy .layoutSwitch small {
+    display: none;
+  }
+  .rxLine,
+  .vista .rxLine {
+    gap: 5px;
+  }
+  .shiftNumbers strong {
+    font-size: 17px;
+  }
+  .captionLine .dashDates {
+    font-size: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .rxLine .monogram {
+    display: none;
+  }
+  .pharmacy .d-mobile-logo {
+    display: block;
+  }
+  .pharmacy .d-lang {
+    font-size: 10px;
+  }
+  .rxTabs button {
+    padding-inline: 6px;
+  }
+  .captionLine .phLocation {
+    border: 0;
+  }
+  .lookup h2 {
+    font-size: 18px;
+  }
+}
+
+.pharmacy .railBottom .signal {
+  display: none;
+}
+.pharmacy .railBottom .d-setting {
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+}
+.alertSymbol {
+  width: 40px;
+  height: 40px;
+  background: #ffeded;
+  color: #c4473c;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.alertSymbol.mark1,
+.alertSymbol.mark2 {
+  background: #fff3de;
+  color: #b56d07;
+}
+@media (min-width: 1021px) and (max-height: 840px) {
+  .pharmacy .dashHead,
+  .vista.pharmacy .dashHead {
+    height: 64px;
+  }
+  .pharmacy .dayHead,
+  .vista.pharmacy .dayHead {
+    padding: 20px 0;
+  }
+  .pharmacy .lookup:not(.plain) {
+    padding-block: 17px;
+  }
+  .pharmacy .counterHead,
+  .vista.pharmacy .counterHead {
+    min-height: 57px;
+  }
+  .pharmacy .rxLine:not(.labels) {
+    min-height: 61px;
+  }
+  .pharmacy .counterColumns {
+    --gap: 17px;
+  }
+  .pharmacy .shiftNumbers {
+    padding: 2px 0 15px;
+  }
+}
+@media (max-width: 1020px) {
+  .ledger .captionLine .phLocation {
+    display: flex;
+    gap: 6px;
+    border-right: 1px solid #cdd7e5;
+    padding-right: 8px;
+  }
+  .vista.pharmacy .headEnd {
+    margin-left: auto;
+  }
+  .pharmacy .layoutSwitch small {
+    display: inline-block;
+    padding: 0 4px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 740px) {
+  .pharmacy .layoutSwitch {
+    margin-left: auto;
+  }
+}
+@media (max-width: 360px) {
+  .pharmacy .layoutSwitch small {
+    display: none;
+  }
+}

@@ -1,0 +1,179 @@
+import { test } from "./database";
+import { expect } from "@playwright/test";
+import type { Example, Role } from "../components/dashboard/data";
+
+test("Stock transfers commit once, stale counts fail, and roles stay scoped", async ({
+  request,
+}) => {
+  const headers = {
+    "X-Pharmacy": "1",
+    Origin: new URL(process.env.BASE_URL || "http://127.0.0.1:3097").origin,
+  };
+  const workspace = async () =>
+    (await (await request.get("/api/v1/workspace")).json()) as Example;
+  async function login(role: Role) {
+    const result = await request.post("/api/v1/session", {
+      headers,
+      data: { role },
+    });
+    expect(result.ok()).toBeTruthy();
+    return workspace();
+  }
+  const post = (s: Example, action: string, key: string, ticket = {}) =>
+    request.post("/api/v1/requests", {
+      headers,
+      data: {
+        actorID: s.actor.ID,
+        branch: 0,
+        revision: s.revision,
+        action,
+        key,
+        ticket,
+      },
+    });
+  const store = await login("Store keeper");
+  const batch = store.stock.find((b) => b.qty >= 2 && b.days > 0)!;
+  const base = { batch: batch.key, id: batch.id, qty: 2 };
+  expect(
+    (
+      await post(store, "Count submitted", "RQ-count", {
+        ...base,
+        type: "Stock count",
+        countedFrom: batch.qty,
+      })
+    ).status(),
+  ).toBe(200);
+  expect(
+    (
+      await post(store, "Count submitted", "RQ-count", {
+        ...base,
+        type: "Stock count",
+        countedFrom: batch.qty,
+      })
+    ).status(),
+  ).toBe(409);
+  expect(
+    (
+      await post(await workspace(), "Request created", "RQ-transfer", {
+        ...base,
+        type: "Stock transfer",
+      })
+    ).status(),
+  ).toBe(200);
+  expect(
+    (await post(await workspace(), "Approved", "RQ-transfer")).status(),
+  ).toBe(403);
+  expect(
+    (await post(await login("Manager"), "Approved", "RQ-transfer")).status(),
+  ).toBe(200);
+  expect(
+    (
+      await post(await login("Store keeper"), "In transit", "RQ-transfer")
+    ).status(),
+  ).toBe(200);
+  const dispatched = await workspace();
+  expect(dispatched.stock.find((b) => b.key === batch.key)?.qty).toBe(
+    batch.qty - 2,
+  );
+  expect((await post(dispatched, "Received", "RQ-transfer")).status()).toBe(
+    200,
+  );
+  expect(
+    (await post(await workspace(), "Received", "RQ-transfer")).status(),
+  ).toBe(403);
+  const manager = await login("Manager");
+  expect(manager.stock.find((b) => b.key === "TR-RQ-transfer")).toMatchObject({
+    qty: 2,
+    branch: 1,
+    id: batch.id,
+  });
+  expect((await post(manager, "Approved", "RQ-count")).status()).toBe(409);
+  const supplier = await login("Supplier");
+  expect(
+    supplier.orders.every(
+      (o) => o.vendor === supplier.actor.Area && o.status !== "Draft",
+    ),
+  ).toBeTruthy();
+  expect(supplier.sales).toHaveLength(0);
+  expect(supplier.clients).toHaveLength(0);
+  expect((await request.get("/api/v1/backup")).status()).toBe(403);
+});
+test("Concurrent sales use server prices, reject stale versions and refund exactly once", async ({
+  request,
+}) => {
+  const headers = {
+    "X-Pharmacy": "1",
+    Origin: new URL(process.env.BASE_URL || "http://127.0.0.1:3097").origin,
+  };
+  const login = async (role: Role) => {
+    await request.post("/api/v1/session", { headers, data: { role } });
+    return workspace();
+  };
+  const workspace = async () =>
+    (await (await request.get("/api/v1/workspace")).json()) as Example;
+  const ph = await login("Pharmacist");
+  const command = (
+    s: Example,
+    resource: string,
+    action: string,
+    key: string,
+    fields = {},
+  ) =>
+    request.post("/api/v1/" + resource, {
+      headers,
+      data: {
+        actorID: s.actor.ID,
+        branch: 0,
+        revision: s.revision,
+        action,
+        key,
+        ...fields,
+      },
+    });
+  const total = ph.products[0].price;
+  const sale = {
+    customer: "Walk-in",
+    method: "Cash",
+    total,
+    lines: [{ id: 0, qty: 1, unitPrice: 0, batch: "invalid" }],
+    tenders: [{ method: "Cash", amount: total }],
+  };
+  const responses = await Promise.all(
+    ["SL-a", "SL-b"].map((key) =>
+      command(ph, "sales", "Sale recorded", key, { sale }),
+    ),
+  );
+  expect(responses.map((r) => r.status()).sort()).toEqual([200, 409]);
+  const posted = await workspace();
+  const receipt = posted.sales.find((s) => s.key.startsWith("SL-"))!;
+  expect(receipt.lines[0].unitPrice).toBe(total);
+  const batch = receipt.lines[0].batch;
+  const original = ph.stock.find((b) => b.key === batch)!;
+  expect(posted.stock.find((b) => b.key === batch)?.qty).toBe(original.qty - 1);
+  const ticket = { type: "Refund", receipt: receipt.key, qty: 1, id: 0 };
+  expect(
+    (
+      await command(posted, "requests", "Request created", "RQ-reverse", {
+        ticket,
+      })
+    ).status(),
+  ).toBe(200);
+  expect(
+    (
+      await command(
+        await login("Manager"),
+        "requests",
+        "Approved",
+        "RQ-reverse",
+      )
+    ).status(),
+  ).toBe(200);
+  const result = await workspace();
+  expect(result.sales.find((s) => s.refundOf === receipt.key)?.total).toBe(
+    -total,
+  );
+  expect(result.stock.find((b) => b.key === batch)?.qty).toBe(original.qty);
+  expect(
+    (await command(result, "requests", "Approved", "RQ-reverse")).status(),
+  ).toBe(403);
+});

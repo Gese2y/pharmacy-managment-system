@@ -1,0 +1,13 @@
+.next/
+node_modules/
+out/
+*.tsbuildinfo
+.env*
+.DS_Store
+test-results/
+playwright-report/
+
+/delivery/
+
+!backend/.env.example
+/backend/server

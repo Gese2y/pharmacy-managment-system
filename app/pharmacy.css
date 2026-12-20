@@ -1,0 +1,169 @@
+.noPharmacy {
+  max-width: 540px;
+  margin: 20vh auto;
+  padding: 20px;
+  color: #101f42;
+  font: 500 16px var(--ui);
+}
+.noPharmacy h1 {
+  font: 650 34px var(--sans);
+  margin-bottom: 12px;
+}
+.site .siteLogo {
+  object-fit: contain;
+  width: 1.6em;
+  height: 1.6em;
+  max-width: 55px;
+}
+.site.pharmacyPublic .brand {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 28vw;
+}
+.site.pharmacyPublic .brand small {
+  line-height: 1.15;
+}
+.site.pharmacyPublic .billboard h1 {
+  white-space: nowrap;
+}
+.site.pharmacyPublic
+  :is(
+    .blueTag p,
+    .sheetMain h1,
+    .chooser h1,
+    .letter p,
+    .index summary,
+    .blueRows button,
+    .bluePlaces a,
+    .panelBody,
+    .filmCaption,
+    .options button
+  ) {
+  overflow-wrap: anywhere;
+}
+.site.customPalette .sky {
+  background:
+    radial-gradient(ellipse 65% 70% at 50% 74%, #fff, transparent),
+    linear-gradient(
+      color-mix(in srgb, var(--tint), var(--tone) 7%),
+      var(--tint)
+    );
+}
+.site.customPalette.d1 {
+  --bg: color-mix(in srgb, var(--tint) 54%, white);
+}
+.site.customPalette.d1 .mainVisit:hover,
+.customPalette .blueTag a:hover {
+  background: var(--tone);
+}
+.site.customPalette.d3 {
+  --bg: color-mix(in srgb, var(--tint) 27%, white);
+}
+.site.customPalette.d4 .space {
+  background:
+    radial-gradient(
+      ellipse 38% 54% at 69% 49%,
+      color-mix(in srgb, var(--tone) 78%, transparent),
+      transparent 95%
+    ),
+    #070b14;
+}
+.customBottle {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: 70vw;
+  filter: drop-shadow(10px 14px 13px #13253b19);
+  animation: reachIn 1s ease both;
+}
+.moreBranches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  margin-top: 6px;
+}
+.manyLocations {
+  max-height: 24svh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.manyLocations button {
+  flex-shrink: 0;
+}
+.site .destinations button,
+.site .addresses a,
+.site .pin {
+  overflow-wrap: anywhere;
+}
+.pharmacyPublic .pin {
+  white-space: normal;
+  max-width: 24vw;
+}
+.spareCapsule {
+  width: 34%;
+  height: 78%;
+  background:
+    linear-gradient(90deg, #191a6944, #9eacf955 40%, #a1fdff70),
+    linear-gradient(#5750ec, #7166f6 49.8%, #07297899 50%, #46e8dc88);
+  border: 2px solid #c9daff88;
+  border-radius: 100vh;
+  box-shadow:
+    inset 13px 3px 20px #fff6,
+    inset -20px 0 24px #18176977,
+    0 0 66px #579eff22;
+  transform: rotate(32deg);
+  display: grid;
+  place-items: center;
+}
+.customPalette .spareCapsule {
+  background:
+    linear-gradient(90deg, #19204955, #ffffff44, #071c4166),
+    linear-gradient(
+      var(--tone) 50%,
+      color-mix(in srgb, var(--mint), transparent 55%) 50%
+    );
+}
+.customPalette .blueAbout button {
+  color: var(--tone);
+}
+.spareCapsule span {
+  font-size: clamp(14px, 2.3vw, 50px);
+  transform: translateY(-160%);
+  text-align: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 850px) {
+  .site.pharmacyPublic .brand {
+    max-width: 40vw;
+  }
+  .site.pharmacyPublic .mast {
+    gap: 9px;
+  }
+  .site .siteLogo {
+    width: 1.25em;
+    height: 1.25em;
+  }
+  .pharmacyPublic .pin {
+    max-width: 38vw;
+  }
+}
+@media (max-width: 600px) {
+  .site.pharmacyPublic .mast .brand {
+    max-width: 47vw;
+    font-size: clamp(16px, 5.4vw, 23px);
+  }
+  .pharmacyPublic .brand small {
+    font-size: 8px;
+  }
+  .site .panelTop .brand {
+    max-width: 68%;
+  }
+  .site .customBottle {
+    max-width: 84vw;
+  }
+  .pharmacyPublic footer {
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,24 @@
+# Data protection and recovery
+
+| Classification | Records | Handling |
+| --- | --- | --- |
+| Public | Online published content and intentionally public branch contacts | Read through the public slug endpoint. Review bilingual copy, photographs and telephone numbers before publication. |
+| Internal | Catalog, pricing, stocks, supplier terms, website drafts and staff assignments | Authorized workspace and CMS only. Hide cost and retail fields from suppliers. |
+| Restricted | Customers, contact consent, prescription details, flagged products, sales, cashier balances, credit, payment references, receipts, exports and audit logs | Enforce staff, branch and supplier scope. Mask payment references to a suffix in read models. Never enter card credentials or secrets into free text. |
+| Secret | Passwords, bcrypt hashes, session cookies, database DSNs, signing and backup keys | Do not store raw authentication passwords or refresh credentials. Do not expose hashes, keys or logs in the frontend. Use a protected secret manager or private local environment file. |
+
+## Lifecycle
+
+- Clinical and financial columns are readable by the database engine. Use encrypted storage volumes, database files, redo logs, temporary files, replicas and external backups in deployment. Verify encryption and restricted filesystem access separately. The application does not perform field encryption of operational rows. Network MySQL connections require verified TLS. Private local sockets rely on OS access controls.
+- Generate distinct signing and backup keys per installation. Keep secret material outside source control, image contexts and support tickets. Never publish environment files. The working development installation runs on loopback only. Local HTTP is for synthetic data.
+- Dashboard data stays in memory. Preferences, locale, editor selection and revision signals may persist in browser storage. Remove obsolete browser-only application data from earlier installations under an approved migration plan. Downloads, printouts and CSV files leave the app's access controls. Restrict shared devices, disable untrusted extensions, use OS screen locking, and securely dispose of unneeded exports.
+- Audit events contain actor ID when known, branch when applicable, result, a correlation ID, action and resource identifier. Selected references are recorded as truncated digests. These are pseudonyms and still require restricted access. No submitted notes, password bodies or credential material belong in events. Server output uses correlation IDs for operational failures. Restrict access to legacy audit data separately.
+- Session rows expire after eight hours and expired rows are pruned in batches on sign-in. The encrypted in-app backup is replaced on the next authorized backup. No automatic deletion of clinical, accounting or audit history is configured. Before launch the business owner must specify retention intervals, legal holds and disposal procedures by record class and jurisdiction. Review account assignments regularly and deactivate departures immediately.
+
+## Recovery runbook
+
+1. Keep the in-app restore key independent from JWT material. The database and downloaded JSON contain the snapshot date and a base64 AES-256-GCM ciphertext with a random nonce. The date is authenticated. Credentials, sessions, payment duplicate claims and security events stay outside the snapshot. Back up the entire database separately for disaster recovery.
+2. During an incident, freeze writes, record transaction counts and high-water marks, preserve external security logs and obtain an authorized recovery decision. Work in isolated staging. Never run arbitrary uploaded SQL or JSON as an application restore.
+3. Online admin restore authenticates the current snapshot before applying website and receipt settings changes. It can remove newly added unprovisioned staff. It rejects intervening business, permission and credential changes and never rewrites posted receipts, stock history or audit rows. Encrypted downloads are for controlled archival. There is no web upload/import of database snapshots.
+4. For full disaster recovery use the infrastructure's verified full backup and point-in-time logs. Restore to a new isolated database, apply any outstanding migrations, reapply grants, reconcile staff identities, branches, expiry batches, sale and refund totals, payment references, collections, drawer balances and events against the preserved records. Invalidate sessions and rotate affected credentials. Test before switching traffic.
+5. Before migrating an existing installation, move any old unencrypted snapshot to approved encrypted storage, then replace it with a new encrypted snapshot. Old plaintext snapshots cannot be downloaded or restored via the new API. During backup-key rotation keep older keys isolated until the associated backups expire. Verify recovery after every key or schema change.

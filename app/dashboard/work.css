@@ -1,0 +1,394 @@
+.d-modal {
+  --ink: var(--navy);
+  --bg: #fff;
+  width: min(480px, 100% - 30px);
+  max-height: 90svh;
+  outline: none;
+  box-shadow: 0 24px 80px #101f4233;
+}
+.d-modal[open] {
+  animation: none;
+}
+.d-modal::backdrop {
+  background: #0f234255;
+  backdrop-filter: blur(3px);
+}
+.d-body {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.d-body > .tileTitle {
+  margin: 0;
+}
+.d-body h2,
+.settingsBox h2 {
+  font-size: 25px;
+}
+.d-body p {
+  color: var(--sub);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.choiceRow,
+.itemName,
+.dataPanel h2,
+.tableTop,
+.filters,
+.exports,
+.paginate,
+.quickRow,
+.facts > div,
+.settingsBox > label,
+.filters label,
+.reportControls,
+.d-toast,
+.dataPanel th button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.choiceRow,
+.tableTop,
+.reportControls,
+.filters {
+  flex-wrap: wrap;
+}
+.d-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.d-form label {
+  display: grid;
+  gap: 7px;
+  font-weight: 580;
+  font-size: 13px;
+}
+.d-form .confirm {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #8e4e11;
+  background: #fff4db;
+  border-radius: 10px;
+  padding: 11px;
+}
+.d-form .d-btn {
+  min-height: 44px;
+}
+.dash select:not(.scope select),
+.filters label,
+.d-form input:not([type="checkbox"]) {
+  background: #fafbff;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  height: 42px;
+  padding: 0 12px;
+  color: #203a63;
+  font-size: 13px;
+  min-width: 0;
+  max-width: 100%;
+}
+.dash select:not(.scope select) {
+  padding-right: 25px;
+  cursor: pointer;
+}
+.dash input[type="checkbox"] {
+  accent-color: var(--blue);
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.dash input::placeholder {
+  color: #727f97;
+}
+.d-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #13254d;
+  color: #fff;
+  font-size: 14px;
+  z-index: 20;
+  border-radius: 35px;
+  padding: 13px 22px;
+  white-space: nowrap;
+}
+.settingsBox {
+  max-width: 690px;
+  margin: 14px auto;
+}
+.settingsBox h2 {
+  margin-bottom: 25px;
+}
+.settingsBox > label,
+.facts > div {
+  justify-content: space-between;
+  padding-block: 13px;
+  border-top: 1px solid var(--border);
+}
+.settingsBox > label {
+  min-height: 65px;
+}
+.settingsBox .choiceRow,
+.settingsBox form {
+  margin-top: 24px;
+}
+.settingsBox select {
+  max-width: 55% !important;
+}
+.facts > div {
+  font-size: 14px;
+  gap: 16px;
+}
+.facts dt {
+  color: var(--sub);
+}
+.facts dd {
+  font-weight: 620;
+  text-align: right;
+}
+.quickRow {
+  width: 100%;
+  border-top: 1px solid var(--border);
+  padding: 13px 0;
+  min-height: 52px;
+  justify-content: space-between;
+  text-align: left;
+}
+button.quickRow:not(:disabled):hover {
+  background: #f6f9ff;
+  color: var(--blue);
+}
+.quickRow b,
+.quickRow strong {
+  margin-left: auto;
+  white-space: nowrap;
+  font-weight: 620;
+}
+.quickRow small {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+}
+.d-body .textLink {
+  align-self: flex-start;
+}
+.dataPanel h2 small {
+  font: 550 13px var(--ui);
+  color: var(--sub);
+  background: #f4f7fc;
+  border-radius: 18px;
+  padding: 4px 9px;
+  letter-spacing: 0;
+}
+.exports {
+  margin-left: auto;
+}
+.tableTop {
+  gap: 12px;
+}
+.dataPanel .d-btn {
+  min-height: 38px;
+  font-size: 13px;
+  padding: 0 13px;
+  gap: 7px;
+}
+.dataPanel .filters {
+  margin: 22px 0 15px;
+}
+.filters label {
+  flex: 1;
+  color: var(--sub);
+  min-width: 185px;
+}
+.filters label:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--ice);
+}
+.filters input {
+  outline: 0 !important;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+.dataPanel .filters label {
+  flex: 0 1 360px;
+}
+.hScroll {
+  overflow: auto;
+}
+.dataPanel table {
+  width: 100%;
+  font-size: 13px;
+  white-space: nowrap;
+  text-align: left;
+}
+.dataPanel th,
+.dataPanel td {
+  padding: 10px 14px;
+}
+.dataPanel th {
+  background: #f4f8ff;
+  color: #465c81;
+  font-size: 12px;
+  font-weight: 560;
+}
+.dataPanel th button {
+  gap: 6px;
+}
+.dataPanel th svg {
+  width: 13px;
+  height: 13px;
+}
+.dataPanel td {
+  height: 55px;
+  border-bottom: 1px solid #edf0f6;
+}
+.dataPanel td:first-child {
+  font-weight: 620;
+}
+.dataPanel tr.selectable {
+  cursor: pointer;
+}
+.dataPanel tr.selectable:hover {
+  background: #f6f9ff;
+}
+.dataPanel .pack {
+  width: 34px;
+  height: 34px;
+}
+.dash .status {
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  color: #254fbc;
+  background: #eef4ff;
+}
+.dash :is(.st-Expired, .st-Outofstock, .st-Rejected) {
+  background: #fee7e7;
+  color: #b01b22;
+}
+.dash :is(.st-Available, .st-Approved, .st-Confirmed, .st-Received) {
+  background: #dcf8ed;
+  color: #116956;
+}
+.dash :is(.st-Nearexpiry, .st-Lowstock, .st-Pending) {
+  background: #fff1d4;
+  color: #895010;
+}
+.paginate {
+  justify-content: flex-end;
+  padding-top: 18px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.paginate span {
+  margin-right: 6px;
+}
+.reportControls {
+  margin-bottom: 16px;
+}
+.d-body .reportControls {
+  margin: 0;
+}
+.reportControls select:first-child {
+  color: var(--blue);
+  font-weight: 600;
+}
+.menuSheet nav p {
+  margin-top: 12px;
+}
+.menuSheet nav button {
+  height: 40px;
+}
+.catalog {
+  max-height: clamp(285px, 100svh - 348px, 820px);
+  overflow-y: auto;
+  margin-top: 12px;
+}
+.catalog,
+.basket {
+  padding-right: 6px;
+}
+.cart .basket {
+  max-height: 35vh;
+  overflow: auto;
+  margin-bottom: 12px;
+}
+.basket .quickRow span {
+  margin-right: auto;
+}
+@media (max-width: 740px) {
+  .exports {
+    margin-left: 0;
+  }
+  .d-body {
+    padding: 20px;
+  }
+  .dataPanel .d-btn {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  .filters label,
+  .filters select {
+    flex: 1 1 130px;
+  }
+  .tableTop h2 {
+    width: 100%;
+  }
+  .paginate {
+    justify-content: center;
+  }
+  .reportControls select:first-child {
+    flex: 1;
+  }
+  .dashGrid.checkout {
+    display: flex;
+    flex-direction: column;
+  }
+  .catalog {
+    max-height: 265px;
+  }
+  .quickRow {
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 1021px) {
+  .dash main:has(.checkout) > .workTitle {
+    padding: 15px 0;
+  }
+  .checkout + .d-foot {
+    padding: 10px 0;
+  }
+  .dash .checkout .cart,
+  .dash .checkout > .tile {
+    display: flex;
+    flex-direction: column;
+    height: clamp(438px, 100svh - 232px, 950px);
+    padding: 19px;
+  }
+  .checkout .catalog,
+  .checkout .basket {
+    min-height: 0;
+    max-height: none;
+    flex: 1;
+  }
+  .checkout .cart .d-form {
+    gap: 10px;
+  }
+  .checkout .cart .d-form label {
+    gap: 4px;
+  }
+  .checkout .cart .tileTitle {
+    margin-bottom: 8px;
+  }
+}
+.vista .dashboardMain > .dashGrid > .pending:last-child:nth-child(3) {
+  grid-column: 1/-1;
+}

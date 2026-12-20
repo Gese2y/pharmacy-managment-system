@@ -93,3 +93,11 @@ API on 127.0.0.1:8098 and Next on 127.0.0.1:3098 and runs Playwright in
 Chrome. Pass a spec file to run only that file. Logs are written to
 .docker/test-logs. Stop any other next dev server in this folder first.
 scripts/bin/mysql forwards mysql commands into the container.
+
+7. One-command start
+
+Run scripts/dev.sh from the project folder. It starts the MySQL container,
+loads backend/.env and runs the Go API, and starts Next on port 3000 unless
+something already uses that port. Keep the terminal open and press Ctrl+C
+to stop. "Service unavailable. Please retry." in the browser means the
+API is not running.

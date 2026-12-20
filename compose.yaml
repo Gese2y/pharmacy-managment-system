@@ -1,0 +1,17 @@
+# Local development database. MySQL listens only on a Unix socket shared
+# into .docker/mysql-run, matching the API's socket-or-TLS DSN rule.
+services:
+  mysql:
+    image: mysql:8.4
+    command: ["--skip-networking", "--socket=/var/run/mysqld/mysqld.sock"]
+    env_file: .docker/mysql-root.env
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./.docker/mysql-run:/var/run/mysqld
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin -uroot ping --silent"]
+      interval: 3s
+      retries: 40
+    restart: unless-stopped
+volumes:
+  mysql-data:

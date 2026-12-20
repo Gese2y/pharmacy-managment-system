@@ -11,3 +11,5 @@ playwright-report/
 
 !backend/.env.example
 /backend/server
+
+/.docker/

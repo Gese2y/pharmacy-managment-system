@@ -72,3 +72,13 @@ complete only missing steps. Never drop a database with data you need.
 For clean business onboarding, deployment, test setup and security limits
 read README.md and docs/SECURITY.md. This demo is for local evaluation
 only. Keep it private and use synthetic data.
+
+5. MySQL in Docker (alternative to a host MySQL install)
+
+Instead of step 2 you can run bash setup-docker.sh. It starts MySQL 8.4
+from compose.yaml with networking disabled. The API connects through the
+socket shared at .docker/mysql-run/mysqld.sock. The generated root password
+is in .docker/mysql-root.env and data lives in the mysql-data volume. Both
+.docker/ and backend/.env are git-ignored. Before starting the services
+each time, run docker compose up -d --wait. Stop MySQL with
+docker compose stop. docker compose down -v deletes all data.

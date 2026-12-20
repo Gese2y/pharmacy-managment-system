@@ -34,14 +34,15 @@ echo "== Browser tests"
 logs="$root/.docker/test-logs"
 mkdir -p "$logs"
 pids=()
-trap 'kill "${pids[@]}" 2>/dev/null || true' EXIT
+# Each server runs in its own session so its child processes (next-server) stop with it.
+trap 'for p in "${pids[@]}"; do kill -- "-$p" 2>/dev/null || true; done' EXIT
 (cd backend && go build -o "$logs/server" ./cmd/server)
 MYSQL_DSN="$TEST_MYSQL_DSN" JWT_SECRET="$(openssl rand -hex 32)" BACKUP_KEY="$(openssl rand -hex 32)" \
   APP_ENV=local DEV_PROFILES=1 LISTEN_ADDR=127.0.0.1:8098 \
   APP_ORIGINS=http://127.0.0.1:3098,http://localhost:3098 \
-  "$logs/server" > "$logs/api.log" 2>&1 &
+  setsid "$logs/server" > "$logs/api.log" 2>&1 &
 pids+=($!)
-PHARMACY_API=http://127.0.0.1:8098 npx next dev --hostname 127.0.0.1 --port 3098 > "$logs/next.log" 2>&1 &
+PHARMACY_API=http://127.0.0.1:8098 setsid npx next dev --hostname 127.0.0.1 --port 3098 > "$logs/next.log" 2>&1 &
 pids+=($!)
 for _ in $(seq 120); do curl -sf -o /dev/null http://127.0.0.1:3098/ && break; sleep 1; done
 # Compile the heavy dev routes up front so first tests don't hit assertion timeouts.

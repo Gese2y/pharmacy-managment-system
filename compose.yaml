@@ -13,5 +13,22 @@ services:
       interval: 3s
       retries: 40
     restart: unless-stopped
+  # Go API from the Dockerfile's api stage. Host networking keeps it on
+  # 127.0.0.1:8097 for Next; the socket is mounted at the same absolute path
+  # that backend/.env's MYSQL_DSN names, so run compose from the project folder.
+  api:
+    build:
+      context: .
+      target: api
+    env_file:
+      - path: backend/.env
+        required: false # created by setup-docker.sh
+    network_mode: host
+    volumes:
+      - ./.docker/mysql-run:${PWD:?run docker compose from the project folder}/.docker/mysql-run
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
 volumes:
   mysql-data:

@@ -96,8 +96,11 @@ scripts/bin/mysql forwards mysql commands into the container.
 
 7. One-command start
 
-Run scripts/dev.sh from the project folder. It starts the MySQL container,
-loads backend/.env and runs the Go API, and starts Next on port 3000 unless
-something already uses that port. Keep the terminal open and press Ctrl+C
-to stop. "Service unavailable. Please retry." in the browser means the
-API is not running.
+Run scripts/dev.sh from the project folder. MySQL and the Go API run in
+Docker (compose.yaml) with restart: unless-stopped, so they keep running in
+the background and come back after a reboot. The script also starts Next on
+port 3000 unless something already uses that port. "Service unavailable.
+Please retry." in the browser means the API is not running: check it with
+docker compose ps and docker compose logs api. After editing backend/.env,
+run docker compose up -d so the API picks up the change. Stop everything
+with docker compose stop. Run password and test commands as before.

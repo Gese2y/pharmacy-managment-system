@@ -49,7 +49,7 @@ All tables use InnoDB and created_at and updated_at with microsecond precision. 
 | staff, suppliers | Staff ID and unique login display name. Area is validated against branch names, supplier names or All branches according to role. Supplier name is the stable vendor key. |
 | products, codes, batches | Stable zero-based product IDs mirror catalog indexes. Multiple unique scan codes per product. Batch key identifies product, vendor, branch, on-hand units, expiry, shelf and minimum. An index supports earliest-expiry allocation. |
 | customers, prescriptions, rx_items | Stable customer names, contact consent, credit ceiling and optional flagged product. Prescription code identifies a branch and customer. Each product appears at most once per prescription. |
-| orders, order_lines | Order code identifies supplier, branch, delivery metadata and status. Product quantities and purchase cost are captured once per order line. |
+| orders, order_lines | Order code identifies supplier, branch, delivery metadata and status. Product quantities and purchase cost are captured per order line from the product cost. The supplier may revise line prices while the order is Sent; confirming locks them. |
 | sales, sale_lines, tenders | Receipt number, staff, nullable customer for walk-ins, branch, totals, tax, rewards and unique refund reference. Lines capture label, price, quantity and batch balance at issue. One amount per payment method per sale. |
 | collections, drawers | Collections offset customer credit by branch. Each drawer opening stores the staff ID, float and cash baseline. Closing stores the variance. |
 | requests, replies | A request references the affected product and optionally a batch or sale. Replies use the parent request key. |

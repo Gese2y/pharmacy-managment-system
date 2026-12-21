@@ -289,13 +289,15 @@ test("A manual order moves through supplier confirmation, tracking and receiving
     .getByLabel("Delivery date")
     .fill(new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10));
   await page.getByLabel("Invoice reference").fill("INV-DEMO");
-  await button(page, "Save delivery details").click();
+  await page.getByLabel(/Unit price/).first().fill("12.34");
+  await button(page, "Save prices and delivery").click();
   await page.locator("tbody tr").first().click();
   await button(page, "Confirm order").click();
   await role(page, "Store keeper");
   await nav(page, "Receiving");
   await page.locator("tbody tr").first().click();
   await expect(page.locator("dialog")).toContainText("INV-DEMO");
+  await expect(page.locator("dialog")).toContainText("12.34");
   await page.locator("dialog").getByText("Receive goods").click();
   await page.getByLabel("Expiry", { exact: true }).fill("2030-12-31");
   await page.locator("dialog .primary").click();

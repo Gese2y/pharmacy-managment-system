@@ -284,3 +284,66 @@ test("Only an admin or manager can add starting stock with a new product", async
   );
   expect(batch?.qty).toBe(40);
 });
+
+test("A supplier can quote line prices until confirming, and only on its own orders", async ({
+  request,
+}) => {
+  const headers = {
+    "X-Pharmacy": "1",
+    Origin: new URL(process.env.BASE_URL || "http://127.0.0.1:3097").origin,
+  };
+  async function login(role: Role) {
+    expect(
+      (await request.post("/api/v1/session", { headers, data: { role } })).ok(),
+    ).toBeTruthy();
+    return (await (await request.get("/api/v1/workspace")).json()) as Example;
+  }
+  const send = (s: Example, action: string, key: string, order: object) =>
+    request.post("/api/v1/orders", {
+      headers,
+      data: {
+        actorID: s.actor.ID,
+        branch: 0,
+        revision: s.revision,
+        action,
+        key,
+        orders: [order],
+      },
+    });
+  const vendor = (await login("Supplier")).actor.Area;
+  const key = "PO-" + crypto.randomUUID();
+  const keeper = await login("Store keeper");
+  const id = keeper.products.findIndex((p) => p.active);
+  const base = { key, vendor, status: "Draft", eta: "", invoice: "" };
+  expect(
+    (
+      await send(keeper, "Draft orders created", key, {
+        ...base,
+        lines: [{ id, qty: 12 }],
+      })
+    ).ok(),
+  ).toBeTruthy();
+  expect(
+    (await send(await login("Store keeper"), "Sent", key, base)).ok(),
+  ).toBeTruthy();
+  const quote = (s: Example, unitPrice: number) =>
+    send(s, "Delivery updated", key, {
+      ...base,
+      invoice: "INV-Q",
+      lines: [{ id, qty: 12, unitPrice }],
+    });
+  expect((await quote(await login("Supplier"), 4321)).ok()).toBeTruthy();
+  const quoted = await login("Store keeper");
+  expect(quoted.orders.find((o) => o.key === key)?.lines[0].unitPrice).toBe(
+    4321,
+  );
+  expect(
+    (await send(await login("Supplier"), "Confirmed", key, base)).ok(),
+  ).toBeTruthy();
+  expect((await quote(await login("Supplier"), 5000)).status()).toBe(422);
+  expect((await quote(await login("Store keeper"), 5000)).status()).toBe(422);
+  const locked = await login("Store keeper");
+  expect(locked.orders.find((o) => o.key === key)?.lines[0].unitPrice).toBe(
+    4321,
+  );
+});

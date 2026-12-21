@@ -564,6 +564,16 @@ export function Details({ name, id }: { name: string; id: string }) {
                           ...row,
                           eta: String(fields.get("eta")),
                           invoice: String(fields.get("invoice")),
+                          lines: row.lines.map((l) =>
+                            fields.has("price-" + l.id)
+                              ? {
+                                  ...l,
+                                  unitPrice: Math.round(
+                                    Number(fields.get("price-" + l.id)) * 100,
+                                  ),
+                                }
+                              : l,
+                          ),
                         }
                       : row,
                   ),
@@ -589,7 +599,28 @@ export function Details({ name, id }: { name: string; id: string }) {
               {t("Invoice reference")}
               <input name="invoice" defaultValue={o.invoice} maxLength={38} />
             </label>
-            <button className="d-btn">{t("Save delivery details")}</button>
+            {o.status === "Sent" &&
+              o.lines.map((l) => (
+                <label key={l.id}>
+                  {catalog[l.id]} · {t("Unit price (ETB)")}
+                  <input
+                    type="number"
+                    name={"price-" + l.id}
+                    required
+                    min={0.01}
+                    max={1000000}
+                    step={0.01}
+                    defaultValue={(l.unitPrice ?? cost(l.id)) / 100}
+                  />
+                </label>
+              ))}
+            <button className="d-btn">
+              {t(
+                o.status === "Sent"
+                  ? "Save prices and delivery"
+                  : "Save delivery details",
+              )}
+            </button>
           </form>
         )}
         {next && (

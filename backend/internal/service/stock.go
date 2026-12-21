@@ -65,6 +65,19 @@ func purchase(t *Tx, a Actor, c Command) error {
 				return Invalid
 			}
 			t.Exec("UPDATE orders SET invoice=?,eta=NULLIF(?,'') WHERE code=?", o.Invoice, o.Eta, o.Key)
+			// Suppliers quote their own unit prices until they confirm the order.
+			for _, l := range o.Lines {
+				if t.Int("SELECT COUNT(*) FROM order_lines WHERE po=? AND product=?", o.Key, l.ID) != 1 {
+					return Invalid
+				}
+				if l.UnitPrice == t.Int("SELECT CAST(price*100 AS SIGNED) FROM order_lines WHERE po=? AND product=?", o.Key, l.ID) {
+					continue
+				}
+				if old != "Sent" || l.UnitPrice <= 0 || l.UnitPrice > 100000000 {
+					return Invalid
+				}
+				t.Exec("UPDATE order_lines SET price=? WHERE po=? AND product=?", money(l.UnitPrice), o.Key, l.ID)
+			}
 		} else if keeper && old == "Draft" && c.Action == "Sent" || !keeper && (old == "Sent" && c.Action == "Confirmed" || old == "Confirmed" && c.Action == "In transit") {
 			t.Exec("UPDATE orders SET status=? WHERE code=?", c.Action, o.Key)
 		} else {

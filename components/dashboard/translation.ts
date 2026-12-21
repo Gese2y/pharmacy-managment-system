@@ -218,6 +218,7 @@ export const amharic: Record<string, string> = {
   None: "የለም",
   "Opening hours": "የሥራ ሰዓት",
   "Opening stock": "የመጀመሪያ ክምችት",
+  "Edit order": "ትዕዛዙን አስተካክል",
   "Unit price (ETB)": "የአንዱ ዋጋ (ብር)",
   "Save prices and delivery": "ዋጋና የመላኪያ መረጃ አስቀምጥ",
   "Only an admin or manager can add starting stock.":

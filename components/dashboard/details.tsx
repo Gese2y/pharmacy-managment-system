@@ -649,6 +649,11 @@ export function Details({ name, id }: { name: string; id: string }) {
             )}
           </button>
         )}
+        {store && o.status === "Draft" && (
+          <button className="d-btn" onClick={() => open("Edit order", o.key)}>
+            {t("Edit order")}
+          </button>
+        )}
         {store && ["Confirmed", "In transit"].includes(o.status) && (
           <button
             className="d-btn primary"

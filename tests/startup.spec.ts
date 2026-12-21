@@ -281,6 +281,12 @@ test("A manual order moves through supplier confirmation, tracking and receiving
   await button(page, "Add item").click();
   await page.getByText("Create draft ·").click();
   await page.locator("tbody tr").first().click();
+  await button(page, "Edit order").click();
+  await expect(page.locator(".quickRow")).toHaveCount(2);
+  await page.locator(".quickRow").first().click();
+  await page.getByText("Save draft ·").click();
+  await page.locator("tbody tr").first().click();
+  await expect(page.locator("dialog")).toContainText("Draft");
   await button(page, "Send order").click();
   await role(page, "Supplier");
   await nav(page, "Purchasing");
@@ -289,7 +295,10 @@ test("A manual order moves through supplier confirmation, tracking and receiving
     .getByLabel("Delivery date")
     .fill(new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10));
   await page.getByLabel("Invoice reference").fill("INV-DEMO");
-  await page.getByLabel(/Unit price/).first().fill("12.34");
+  await page
+    .getByLabel(/Unit price/)
+    .first()
+    .fill("12.34");
   await button(page, "Save prices and delivery").click();
   await page.locator("tbody tr").first().click();
   await button(page, "Confirm order").click();
@@ -301,5 +310,5 @@ test("A manual order moves through supplier confirmation, tracking and receiving
   await page.locator("dialog").getByText("Receive goods").click();
   await page.getByLabel("Expiry", { exact: true }).fill("2030-12-31");
   await page.locator("dialog .primary").click();
-  await expect(page.locator("tbody tr").nth(1)).toContainText("GR-");
+  await expect(page.locator("tbody tr").first()).toContainText("GR-");
 });

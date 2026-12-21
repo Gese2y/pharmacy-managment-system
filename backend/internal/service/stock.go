@@ -45,11 +45,20 @@ func purchase(t *Tx, a Actor, c Command) error {
 		if !code.MatchString(o.Key) || !active(t, "suppliers", o.Vendor) {
 			return Invalid
 		}
-		if c.Action == "Draft orders created" {
+		if c.Action == "Draft orders created" || c.Action == "Draft updated" {
 			if !keeper || len(o.Lines) == 0 {
 				return Invalid
 			}
-			t.Exec("INSERT INTO orders(code,branch,vendor,status) VALUES(?,?,?,'Draft')", o.Key, b, o.Vendor)
+			if c.Action == "Draft updated" {
+				// Store keepers may rework a draft's supplier and lines until it is sent.
+				if t.Int("SELECT COUNT(*) FROM orders WHERE code=? AND branch=? AND status='Draft'", o.Key, b) != 1 {
+					return Invalid
+				}
+				t.Exec("UPDATE orders SET vendor=? WHERE code=?", o.Vendor, o.Key)
+				t.Exec("DELETE FROM order_lines WHERE po=?", o.Key)
+			} else {
+				t.Exec("INSERT INTO orders(code,branch,vendor,status) VALUES(?,?,?,'Draft')", o.Key, b, o.Vendor)
+			}
 			for _, l := range o.Lines {
 				if l.Qty <= 0 || l.Qty > 999999 || t.Int("SELECT COUNT(*) FROM products WHERE id=? AND active", l.ID) != 1 {
 					return Invalid

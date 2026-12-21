@@ -566,23 +566,35 @@ export function ImportProducts() {
   );
 }
 
-export function PurchaseForm() {
+// Creates a draft order, or reworks an existing draft when given its code.
+export function PurchaseForm({ code }: { code?: string }) {
   const { sample, t, stock, goods, record, go, orderValue } = useDash();
+  const draft = sample.orders.find(
+    (o) => o.key === code && o.status === "Draft",
+  );
   const [lines, set] = useState<
     { id: number; qty: number; unitPrice: number }[]
-  >([]);
-  const [vendor, select] = useState(
-    sample.suppliers.find((v) => v.active)?.name || "",
+  >(
+    draft?.lines.map((l) => ({
+      id: l.id,
+      qty: l.qty,
+      unitPrice: l.unitPrice ?? goods(l.id).cost,
+    })) ?? [],
   );
+  const [vendor, select] = useState(
+    draft?.vendor || sample.suppliers.find((v) => v.active)?.name || "",
+  );
+  if (code && !draft) return <p>{t("No matching records")}</p>;
   if (!vendor || !stock.length) return <p>{t("No matching records")}</p>;
   const options = [...new Set(stock.map((b) => b.id))].filter(
     (id) => goods(id).active && !lines.some((l) => l.id === id),
   );
   const order = {
-    key: "PO-" + crypto.randomUUID(),
+    ...draft,
+    key: draft?.key ?? "PO-" + crypto.randomUUID(),
     vendor,
     lines,
-    branch: stock[0].branch,
+    branch: draft?.branch ?? stock[0].branch,
     status: "Draft",
   };
   return (
@@ -658,15 +670,20 @@ export function PurchaseForm() {
         disabled={!lines.length}
         onClick={() => {
           record(
-            { orders: [order, ...sample.orders] },
-            "Draft orders created",
+            {
+              orders: draft
+                ? sample.orders.map((o) => (o === draft ? order : o))
+                : [order, ...sample.orders],
+            },
+            draft ? "Draft updated" : "Draft orders created",
             order.key,
             order.branch,
           );
           go("Purchasing", "Draft");
         }}
       >
-        {t("Create draft")} · {format(orderValue(order), true)} ETB
+        {t(draft ? "Save draft" : "Create draft")} ·{" "}
+        {format(orderValue(order), true)} ETB
       </button>
     </>
   );

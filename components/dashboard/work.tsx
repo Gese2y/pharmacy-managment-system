@@ -188,6 +188,8 @@ function Content({ name, id }: { name: string; id: string }) {
       return <ProductForm id={id} />;
     case "New order":
       return <PurchaseForm />;
+    case "Edit order":
+      return <PurchaseForm code={id} />;
     case "Import products":
       return <ImportProducts />;
     case "New customer":

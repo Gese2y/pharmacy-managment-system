@@ -373,3 +373,86 @@ test("A supplier can quote line prices until confirming, and receiving sets the 
   expect(received.ok()).toBeTruthy();
   expect((await login("Store keeper")).products[id].cost).toBe(4321);
 });
+
+test("Store keepers can edit draft orders until they are sent", async ({
+  request,
+}) => {
+  const headers = {
+    "X-Pharmacy": "1",
+    Origin: new URL(process.env.BASE_URL || "http://127.0.0.1:3097").origin,
+  };
+  async function login(role: Role) {
+    expect(
+      (await request.post("/api/v1/session", { headers, data: { role } })).ok(),
+    ).toBeTruthy();
+    return (await (await request.get("/api/v1/workspace")).json()) as Example;
+  }
+  const send = (s: Example, action: string, order: object) =>
+    request.post("/api/v1/orders", {
+      headers,
+      data: {
+        actorID: s.actor.ID,
+        branch: 0,
+        revision: s.revision,
+        action,
+        key: key,
+        orders: [order],
+      },
+    });
+  const key = "PO-" + crypto.randomUUID();
+  const keeper = await login("Store keeper");
+  const [a, b] = keeper.products.flatMap((p, i) => (p.active ? [i] : []));
+  const [first, second] = keeper.suppliers.filter((v) => v.active);
+  const base = { key, status: "Draft", eta: "", invoice: "" };
+  expect(
+    (
+      await send(keeper, "Draft orders created", {
+        ...base,
+        vendor: first.name,
+        lines: [{ id: a, qty: 4 }],
+      })
+    ).ok(),
+  ).toBeTruthy();
+  const edit = {
+    ...base,
+    vendor: second.name,
+    lines: [
+      { id: a, qty: 9 },
+      { id: b, qty: 2 },
+    ],
+  };
+  expect(
+    (await send(await login("Store keeper"), "Draft updated", edit)).ok(),
+  ).toBeTruthy();
+  const edited = (await login("Store keeper")).orders.find(
+    (o) => o.key === key,
+  )!;
+  expect(edited.vendor).toBe(second.name);
+  expect(edited.lines.map((l) => [l.id, l.qty]).sort()).toEqual(
+    [
+      [a, 9],
+      [b, 2],
+    ].sort(),
+  );
+  expect(
+    (await send(await login("Manager"), "Draft updated", edit)).status(),
+  ).toBe(403);
+  expect(
+    (
+      await send(await login("Store keeper"), "Sent", {
+        ...base,
+        vendor: second.name,
+      })
+    ).ok(),
+  ).toBeTruthy();
+  expect(
+    (
+      await send(await login("Store keeper"), "Draft updated", {
+        ...edit,
+        lines: [{ id: a, qty: 1 }],
+      })
+    ).status(),
+  ).toBe(422);
+  const sent = (await login("Store keeper")).orders.find((o) => o.key === key)!;
+  expect(sent.lines).toHaveLength(2);
+});

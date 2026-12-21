@@ -170,10 +170,14 @@ export function Reorder() {
         .filter((item) => item.id === b.id && item.days > 0)
         .reduce((n, item) => n + item.qty, 0);
       const incoming = sample.orders
-        .filter((o) => o.branch === b.branch && o.status !== "Received")
+        .filter(
+          (o) =>
+            o.branch === b.branch &&
+            !["Received", "Cancelled"].includes(o.status),
+        )
         .flatMap((o) => o.lines)
         .filter((l) => l.id === b.id)
-        .reduce((n, l) => n + l.qty, 0);
+        .reduce((n, l) => n + l.qty - (l.received ?? 0), 0);
       const qty = Math.ceil((lead * sold) / 30) + b.min - onHand - incoming;
       if (qty <= 0) return [];
       let order = drafts.find(
@@ -234,6 +238,11 @@ export function StockEntry({
   const [b, choose] = useState(stock.find((b) => b.key === code) || stock[0]);
   const [qty, count] = useState(counting ? b?.qty : 10);
   const [expiry, date] = useState("");
+  const [error, fail] = useState("");
+  // Units still expected per order line; a delivery may cover only part of them.
+  const open = (order?.lines ?? [])
+    .map((l) => ({ ...l, open: l.qty - (l.received ?? 0) }))
+    .filter((l) => l.open > 0);
   if (!b) return <p>{t("No matching records")}</p>;
   if (!counting && !order)
     return <p>{t("Receive goods from a confirmed purchase order.")}</p>;
@@ -266,8 +275,15 @@ export function StockEntry({
           return;
         }
         const days = (Date.parse(expiry) - Date.parse(today)) / 86400000;
-        const lines = order?.lines || [{ id: b.id, qty }];
-        const batches = lines.map((l, i) => ({
+        const fields = new FormData(e.currentTarget);
+        const lines = open
+          .map((l) => ({ id: l.id, qty: Number(fields.get("got-" + l.id)) }))
+          .filter((l) => l.qty > 0);
+        if (!lines.length) {
+          fail(t("Enter the quantity that arrived for at least one item."));
+          return;
+        }
+        const batches = lines.map((l) => ({
           ...(stock.find((s) => s.id === l.id) ?? b),
           id: l.id,
           key: "GR-" + crypto.randomUUID(),
@@ -280,7 +296,7 @@ export function StockEntry({
           {
             stock: [...batches, ...sample.stock],
             orders: sample.orders.map((o) =>
-              o.key === order?.key ? { ...o, status: "Received" } : o,
+              o.key === order?.key ? { ...o } : o,
             ),
           },
           "Goods received",
@@ -291,7 +307,26 @@ export function StockEntry({
       }}
     >
       {order ? (
-        <Facts entries={order.lines.map((l) => [catalog[l.id], l.qty])} />
+        <>
+          {open.map((l) => (
+            <label key={l.id}>
+              {catalog[l.id]} · {t("Arrived")} ({t("expected")} {l.open})
+              <input
+                type="number"
+                name={"got-" + l.id}
+                required
+                min={0}
+                max={l.open}
+                defaultValue={l.open}
+              />
+            </label>
+          ))}
+          {error && (
+            <p className="formError" role="alert">
+              {error}
+            </p>
+          )}
+        </>
       ) : (
         <>
           <label>
@@ -524,14 +559,34 @@ export function Details({ name, id }: { name: string; id: string }) {
     );
   if (name === "Purchase order") {
     const o = orders.find((o) => o.key === id)!;
+    const pending = o.lines.some((l) => l.proposed != null);
+    const partial = o.status === "Partially received";
     const next =
       store && o.status === "Draft"
         ? "Sent"
         : supplier && o.status === "Sent"
           ? "Confirmed"
-          : supplier && o.status === "Confirmed"
+          : supplier && ["Confirmed", "Partially received"].includes(o.status)
             ? "In transit"
             : null;
+    // Records an order action, patching the order so commands.ts sends it.
+    const act = (
+      action: string,
+      change: Partial<Order> = {},
+      details?: string,
+    ) => {
+      record(
+        {
+          orders: sample.orders.map((row) =>
+            row.key === o.key ? { ...row, ...change } : row,
+          ),
+        },
+        action,
+        o.key,
+        o.branch,
+        details,
+      );
+    };
     return (
       <>
         <h3>
@@ -545,43 +600,73 @@ export function Details({ name, id }: { name: string; id: string }) {
             ...(o.invoice ? [["Invoice", o.invoice]] : []),
             ...o.lines.map((l) => [
               catalog[l.id],
-              l.qty + " × " + format(l.unitPrice ?? cost(l.id), true),
+              l.qty +
+                " × " +
+                format(l.unitPrice ?? cost(l.id), true) +
+                (l.proposed != null
+                  ? " · " +
+                    t(l.proposed ? "Supplier offers" : "Unavailable") +
+                    (l.proposed ? " " + l.proposed : "")
+                  : "") +
+                (partial || l.received
+                  ? " · " + t("Received") + " " + (l.received ?? 0)
+                  : ""),
             ]),
             ["Total (ETB)", format(orderValue(o), true)],
           ]}
         />
-        {supplier && o.status !== "Received" && (
+        {pending && (
+          <p className="formError" role="status">
+            {t(
+              store
+                ? "The supplier proposed changes. Approve or reject them before the order is confirmed."
+                : "Waiting for the store keeper to approve your changes.",
+            )}
+          </p>
+        )}
+        {store && o.status === "Sent" && pending && (
+          <>
+            <button
+              className="d-btn primary"
+              onClick={() => {
+                act("Changes approved");
+                close();
+              }}
+            >
+              {t("Approve changes")}
+            </button>
+            <button
+              className="d-btn"
+              onClick={() => {
+                act("Changes rejected");
+                close();
+              }}
+            >
+              {t("Reject changes")}
+            </button>
+          </>
+        )}
+        {supplier && !["Received", "Cancelled"].includes(o.status) && (
           <form
             className="d-form"
             onSubmit={(e) => {
               e.preventDefault();
               const fields = new FormData(e.currentTarget);
-              record(
-                {
-                  orders: sample.orders.map((row) =>
-                    row.key === o.key
-                      ? {
-                          ...row,
-                          eta: String(fields.get("eta")),
-                          invoice: String(fields.get("invoice")),
-                          lines: row.lines.map((l) =>
-                            fields.has("price-" + l.id)
-                              ? {
-                                  ...l,
-                                  unitPrice: Math.round(
-                                    Number(fields.get("price-" + l.id)) * 100,
-                                  ),
-                                }
-                              : l,
-                          ),
-                        }
-                      : row,
-                  ),
-                },
-                "Delivery updated",
-                o.key,
-                o.branch,
-              );
+              act("Delivery updated", {
+                eta: String(fields.get("eta")),
+                invoice: String(fields.get("invoice")),
+                lines: o.lines.map((l) =>
+                  fields.has("price-" + l.id)
+                    ? {
+                        ...l,
+                        unitPrice: Math.round(
+                          Number(fields.get("price-" + l.id)) * 100,
+                        ),
+                        proposed: Number(fields.get("qty-" + l.id)),
+                      }
+                    : l,
+                ),
+              });
               close();
             }}
           >
@@ -590,7 +675,7 @@ export function Details({ name, id }: { name: string; id: string }) {
               <input
                 type="date"
                 name="eta"
-                required
+                required={o.status !== "Sent"}
                 min={today}
                 defaultValue={o.eta}
               />
@@ -601,18 +686,31 @@ export function Details({ name, id }: { name: string; id: string }) {
             </label>
             {o.status === "Sent" &&
               o.lines.map((l) => (
-                <label key={l.id}>
-                  {catalog[l.id]} · {t("Unit price (ETB)")}
-                  <input
-                    type="number"
-                    name={"price-" + l.id}
-                    required
-                    min={0.01}
-                    max={1000000}
-                    step={0.01}
-                    defaultValue={(l.unitPrice ?? cost(l.id)) / 100}
-                  />
-                </label>
+                <div className="formPair" key={l.id}>
+                  <label>
+                    {catalog[l.id]} · {t("Unit price (ETB)")}
+                    <input
+                      type="number"
+                      name={"price-" + l.id}
+                      required
+                      min={0.01}
+                      max={1000000}
+                      step={0.01}
+                      defaultValue={(l.unitPrice ?? cost(l.id)) / 100}
+                    />
+                  </label>
+                  <label>
+                    {t("Available quantity")} ({t("ordered")} {l.qty})
+                    <input
+                      type="number"
+                      name={"qty-" + l.id}
+                      required
+                      min={0}
+                      max={l.qty}
+                      defaultValue={l.proposed ?? l.qty}
+                    />
+                  </label>
+                </div>
               ))}
             <button className="d-btn">
               {t(
@@ -626,17 +724,9 @@ export function Details({ name, id }: { name: string; id: string }) {
         {next && (
           <button
             className="d-btn primary"
+            disabled={next === "Confirmed" && pending}
             onClick={() => {
-              record(
-                {
-                  orders: sample.orders.map((row) =>
-                    row.key === id ? { ...row, status: next } : row,
-                  ),
-                },
-                next,
-                id,
-                o.branch,
-              );
+              act(next, { status: next });
               close();
             }}
           >
@@ -654,13 +744,64 @@ export function Details({ name, id }: { name: string; id: string }) {
             {t("Edit order")}
           </button>
         )}
-        {store && ["Confirmed", "In transit"].includes(o.status) && (
+        {store &&
+          ["Confirmed", "In transit", "Partially received"].includes(
+            o.status,
+          ) && (
+            <button
+              className="d-btn primary"
+              onClick={() => open("Receive goods", o.key)}
+            >
+              {t("Receive goods")}
+            </button>
+          )}
+        {store && partial && (
           <button
-            className="d-btn primary"
-            onClick={() => open("Receive goods", o.key)}
+            className="d-btn"
+            onClick={() => {
+              act("Remainder closed", { status: "Received" });
+              close();
+            }}
           >
-            {t("Receive goods")}
+            {t("Close remainder")}
           </button>
+        )}
+        {(store || supplier) && o.status !== "Draft" && (
+          <section className="orderChat">
+            <h3>{t("Messages")}</h3>
+            {(o.notes ?? []).map((n, i) => (
+              <p key={i}>
+                <b>{n.by}</b> <small>{n.at}</small>
+                <br />
+                {n.body}
+              </p>
+            ))}
+            {!o.notes?.length && <small>{t("No messages yet")}</small>}
+            <form
+              className="d-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const body = String(
+                  new FormData(e.currentTarget).get("message"),
+                ).trim();
+                if (!body) return;
+                act(
+                  "Note added",
+                  {
+                    notes: [...(o.notes ?? []), { by: employee, body, at: "" }],
+                  },
+                  body,
+                );
+                e.currentTarget.reset();
+              }}
+            >
+              <label>
+                {t("Message")}
+                <textarea name="message" required maxLength={500} />
+              </label>
+              <button className="d-btn">{t("Send message")}</button>
+            </form>
+          </section>
         )}
       </>
     );

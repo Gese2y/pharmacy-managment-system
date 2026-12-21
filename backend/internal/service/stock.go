@@ -12,30 +12,28 @@ func purchase(t *Tx, a Actor, c Command) error {
 		if !keeper || len(c.Stock) == 0 || len(c.Orders) != 1 {
 			return Invalid
 		}
-		// Stock only enters through a confirmed or in-transit purchase order.
+		// Stock only enters through a confirmed purchase order. A delivery may
+		// cover part of what is still open; the rest stays as a backorder.
 		o := c.Orders[0]
 		ref := o.Key
-		if t.Int("SELECT COUNT(*) FROM orders WHERE code=? AND vendor=? AND branch=? AND status IN ('Confirmed','In transit')", ref, o.Vendor, b) != 1 || int(t.Int("SELECT COUNT(*) FROM order_lines WHERE po=?", ref)) != len(c.Stock) {
+		if t.Int("SELECT COUNT(*) FROM orders WHERE code=? AND vendor=? AND branch=? AND status IN ('Confirmed','In transit','Partially received')", ref, o.Vendor, b) != 1 {
 			return Invalid
 		}
 		seen := map[int]bool{}
 		for _, x := range c.Stock {
-			if seen[x.ID] || x.Vendor != o.Vendor || t.Int("SELECT qty FROM order_lines WHERE po=? AND product=?", ref, x.ID) != int64(x.Qty) {
+			open := t.Int("SELECT COALESCE((SELECT qty-received FROM order_lines WHERE po=? AND product=?),0)", ref, x.ID)
+			if seen[x.ID] || x.Vendor != o.Vendor || x.Branch != b || x.Qty <= 0 || int64(x.Qty) > open {
 				return Invalid
 			}
 			seen[x.ID] = true
-		}
-		t.Exec("UPDATE orders SET status='Received' WHERE code=?", ref)
-		// The price actually paid becomes the product's cost for margins and future orders.
-		t.Exec("UPDATE products p JOIN order_lines l ON l.product=p.id SET p.cost=l.price WHERE l.po=?", ref)
-		for _, x := range c.Stock {
-			if x.Qty <= 0 || x.Branch != b {
-				return Invalid
-			}
+			t.Exec("UPDATE order_lines SET received=received+? WHERE po=? AND product=?", x.Qty, ref, x.ID)
+			// The price actually paid becomes the product's cost for margins and future orders.
+			t.Exec("UPDATE products p JOIN order_lines l ON l.product=p.id SET p.cost=l.price WHERE l.po=? AND l.product=?", ref, x.ID)
 			if e := addBatch(t, x, c.Action, ref); e != nil {
 				return e
 			}
 		}
+		t.Exec("UPDATE orders SET status=IF((SELECT COUNT(*) FROM order_lines WHERE po=? AND received<qty)=0,'Received','Partially received') WHERE code=?", ref, ref)
 		return t.Err
 	}
 	if len(c.Orders) == 0 {
@@ -71,15 +69,34 @@ func purchase(t *Tx, a Actor, c Command) error {
 			return Denied
 		}
 		old := t.Text("SELECT status FROM orders WHERE code=? AND vendor=? AND branch=?", o.Key, o.Vendor, b)
-		if c.Action == "Delivery updated" && !keeper && allowed(old, "Sent", "Confirmed", "In transit") {
+		pending := t.Int("SELECT COUNT(*) FROM order_lines WHERE po=? AND proposed IS NOT NULL", o.Key)
+		switch {
+		case c.Action == "Note added":
+			// Store keeper and supplier discuss an order once it has been sent.
+			body := strings.TrimSpace(c.Details)
+			if old == "" || old == "Draft" || !valid(body) || len([]rune(body)) > 500 {
+				return Invalid
+			}
+			t.Exec("INSERT INTO order_notes(po,author,body) VALUES(?,?,?)", o.Key, a.Name, body)
+		case c.Action == "Delivery updated" && !keeper && allowed(old, "Sent", "Confirmed", "In transit", "Partially received"):
 			if o.Eta != "" && o.Eta < t.Text("SELECT CURDATE()") {
 				return Invalid
 			}
 			t.Exec("UPDATE orders SET invoice=?,eta=NULLIF(?,'') WHERE code=?", o.Invoice, o.Eta, o.Key)
-			// Suppliers quote their own unit prices until they confirm the order.
+			// Until confirming, suppliers quote their own unit prices and may propose
+			// a lower quantity (0 when unavailable) for the store keeper to approve.
 			for _, l := range o.Lines {
 				if t.Int("SELECT COUNT(*) FROM order_lines WHERE po=? AND product=?", o.Key, l.ID) != 1 {
 					return Invalid
+				}
+				qty := t.Int("SELECT qty FROM order_lines WHERE po=? AND product=?", o.Key, l.ID)
+				if l.Proposed != nil && int64(*l.Proposed) != qty {
+					if old != "Sent" || *l.Proposed < 0 || int64(*l.Proposed) > qty {
+						return Invalid
+					}
+					t.Exec("UPDATE order_lines SET proposed=? WHERE po=? AND product=?", *l.Proposed, o.Key, l.ID)
+				} else if l.Proposed != nil {
+					t.Exec("UPDATE order_lines SET proposed=NULL WHERE po=? AND product=?", o.Key, l.ID)
 				}
 				if l.UnitPrice == t.Int("SELECT CAST(price*100 AS SIGNED) FROM order_lines WHERE po=? AND product=?", o.Key, l.ID) {
 					continue
@@ -89,9 +106,21 @@ func purchase(t *Tx, a Actor, c Command) error {
 				}
 				t.Exec("UPDATE order_lines SET price=? WHERE po=? AND product=?", money(l.UnitPrice), o.Key, l.ID)
 			}
-		} else if keeper && old == "Draft" && c.Action == "Sent" || !keeper && (old == "Sent" && c.Action == "Confirmed" || old == "Confirmed" && c.Action == "In transit") {
+		case keeper && old == "Sent" && pending > 0 && c.Action == "Changes approved":
+			t.Exec("DELETE FROM order_lines WHERE po=? AND proposed=0", o.Key)
+			t.Exec("UPDATE order_lines SET qty=proposed,proposed=NULL WHERE po=? AND proposed IS NOT NULL", o.Key)
+			if t.Int("SELECT COUNT(*) FROM order_lines WHERE po=?", o.Key) == 0 {
+				t.Exec("UPDATE orders SET status='Cancelled' WHERE code=?", o.Key)
+			}
+		case keeper && old == "Sent" && pending > 0 && c.Action == "Changes rejected":
+			t.Exec("UPDATE order_lines SET proposed=NULL WHERE po=?", o.Key)
+		case keeper && old == "Partially received" && c.Action == "Remainder closed":
+			t.Exec("UPDATE orders SET status='Received' WHERE code=?", o.Key)
+		case keeper && old == "Draft" && c.Action == "Sent",
+			!keeper && old == "Sent" && pending == 0 && c.Action == "Confirmed",
+			!keeper && allowed(old, "Confirmed", "Partially received") && c.Action == "In transit":
 			t.Exec("UPDATE orders SET status=? WHERE code=?", c.Action, o.Key)
-		} else {
+		default:
 			return Invalid
 		}
 	}

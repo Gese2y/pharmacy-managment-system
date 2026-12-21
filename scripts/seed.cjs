@@ -132,6 +132,9 @@ insert(
     o.lines.map((l) => [o.key, l.id, l.qty, cost(l.id) / 100]),
   ),
 );
+sql(
+  "UPDATE order_lines l JOIN orders o ON o.code=l.po SET l.received=l.qty WHERE o.status='Received';",
+);
 insert(
   "requests",
   "code,branch,kind,product,qty,status,author,batch,proposed",

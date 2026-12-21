@@ -456,3 +456,133 @@ test("Store keepers can edit draft orders until they are sent", async ({
   const sent = (await login("Store keeper")).orders.find((o) => o.key === key)!;
   expect(sent.lines).toHaveLength(2);
 });
+
+test("Suppliers propose shortages for approval, chat on orders and deliveries can be partial", async ({
+  request,
+}) => {
+  const headers = {
+    "X-Pharmacy": "1",
+    Origin: new URL(process.env.BASE_URL || "http://127.0.0.1:3097").origin,
+  };
+  async function login(role: Role) {
+    expect(
+      (await request.post("/api/v1/session", { headers, data: { role } })).ok(),
+    ).toBeTruthy();
+    return (await (await request.get("/api/v1/workspace")).json()) as Example;
+  }
+  const key = "PO-" + crypto.randomUUID();
+  const send = (
+    s: Example,
+    action: string,
+    order: object,
+    extra: object = {},
+    resource = "orders",
+  ) =>
+    request.post("/api/v1/" + resource, {
+      headers,
+      data: {
+        actorID: s.actor.ID,
+        branch: 0,
+        revision: s.revision,
+        action,
+        key,
+        orders: [order],
+        ...extra,
+      },
+    });
+  const order = async (role: Role) =>
+    (await login(role)).orders.find((o) => o.key === key)!;
+  const vendor = (await login("Supplier")).actor.Area;
+  const keeper = await login("Store keeper");
+  const [a, b] = keeper.products.flatMap((p, i) => (p.active ? [i] : []));
+  const base = { key, vendor, status: "Draft", eta: "", invoice: "" };
+  expect(
+    (
+      await send(keeper, "Draft orders created", {
+        ...base,
+        lines: [
+          { id: a, qty: 10 },
+          { id: b, qty: 5 },
+        ],
+      })
+    ).ok(),
+  ).toBeTruthy();
+  expect(
+    (await send(await login("Store keeper"), "Sent", base)).ok(),
+  ).toBeTruthy();
+  const propose = async (qa: number, qb: number) => {
+    const o = await order("Supplier");
+    const qty = (id: number) => (id === a ? qa : qb);
+    return send(await login("Supplier"), "Delivery updated", {
+      ...base,
+      lines: o.lines.map((l) => ({ ...l, proposed: qty(l.id) })),
+    });
+  };
+  expect((await propose(6, 0)).ok()).toBeTruthy();
+  expect(
+    (await send(await login("Supplier"), "Confirmed", base)).status(),
+  ).toBe(422);
+  expect(
+    (await send(await login("Store keeper"), "Changes rejected", base)).ok(),
+  ).toBeTruthy();
+  expect(
+    (await order("Store keeper")).lines.every((l) => l.proposed == null),
+  ).toBeTruthy();
+  expect((await propose(6, 0)).ok()).toBeTruthy();
+  expect(
+    (await send(await login("Store keeper"), "Changes approved", base)).ok(),
+  ).toBeTruthy();
+  const approved = await order("Store keeper");
+  expect(approved.lines.map((l) => [l.id, l.qty])).toEqual([[a, 6]]);
+
+  const note = async (role: Role, body: string) =>
+    send(await login(role), "Note added", base, { details: body });
+  const first = await note("Store keeper", "Can you send the rest next week?");
+  expect(first.ok()).toBeTruthy();
+  expect((await note("Supplier", "Yes, on Monday.")).ok()).toBeTruthy();
+  expect((await note("Manager", "Hello")).status()).toBe(403);
+  const notes = (await order("Supplier")).notes!;
+  expect(notes.map((n) => n.body)).toEqual([
+    "Can you send the rest next week?",
+    "Yes, on Monday.",
+  ]);
+
+  expect(
+    (await send(await login("Supplier"), "Confirmed", base)).ok(),
+  ).toBeTruthy();
+  const receive = async (qty: number) => {
+    const s = await login("Store keeper");
+    const batch = "GR-" + crypto.randomUUID();
+    return send(
+      s,
+      "Goods received",
+      { ...base, status: "Confirmed" },
+      {
+        key: batch,
+        stock: [
+          {
+            key: batch,
+            id: a,
+            branch: 0,
+            vendor,
+            qty,
+            days: 365,
+            min: 5,
+            shelf: "R1",
+          },
+        ],
+      },
+      "receiving",
+    );
+  };
+  expect((await receive(4)).ok()).toBeTruthy();
+  const partial = await order("Store keeper");
+  expect(partial.status).toBe("Partially received");
+  expect(partial.lines[0].received).toBe(4);
+  expect((await receive(3)).status()).toBe(422);
+  expect(
+    (await send(await login("Store keeper"), "Remainder closed", base)).ok(),
+  ).toBeTruthy();
+  expect((await order("Store keeper")).status).toBe("Received");
+  expect((await receive(2)).status()).toBe(422);
+});

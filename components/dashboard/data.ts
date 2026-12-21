@@ -108,6 +108,9 @@ export type Line = {
   label?: string;
   controlled?: boolean;
   balance?: number;
+  // Purchase order lines: the supplier's proposed quantity and units received so far.
+  proposed?: number | null;
+  received?: number;
 };
 export type Tender = { method: string; amount: number; ref?: string };
 export type Product = {
@@ -234,6 +237,7 @@ export type Order = {
   status: string;
   eta?: string;
   invoice?: string;
+  notes?: { by: string; body: string; at: string }[];
 };
 export type Example = {
   today: string;

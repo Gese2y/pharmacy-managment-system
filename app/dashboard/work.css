@@ -404,3 +404,19 @@ button.quickRow:not(:disabled):hover {
 .vista .dashboardMain > .dashGrid > .pending:last-child:nth-child(3) {
   grid-column: 1/-1;
 }
+.orderChat {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  display: grid;
+  gap: 10px;
+}
+.orderChat p {
+  background: #f6f9ff;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13px;
+}
+.orderChat small {
+  color: var(--sub);
+  font-size: 11px;
+}

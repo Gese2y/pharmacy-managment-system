@@ -8,9 +8,16 @@ umask 077
 export PATH="$root/scripts/bin:$PATH"
 docker compose up -d --wait mysql
 socket="$root/.docker/mysql-run/mysqld.sock"
+# Rebuild the disposable schema when a migration, seed or grant changed since the snapshot.
+if [ -e .docker/test-snapshot.sql ] && [ -n "$(find backend/migrations backend/grants.sql scripts/seed.cjs -newer .docker/test-snapshot.sql)" ]; then
+  echo "== Schema changed; rebuilding gelead_test"
+  rm -f .docker/test.env
+fi
 if [ ! -e .docker/test.env ]; then
   pw="Aa9!$(openssl rand -hex 24)"
   mysql <<SQL
+DROP DATABASE IF EXISTS gelead_test;
+DROP USER IF EXISTS 'gelead_test_app'@'localhost';
 CREATE DATABASE gelead_test CHARACTER SET utf8mb4;
 CREATE USER 'gelead_test_app'@'localhost' IDENTIFIED BY '$pw';
 SQL
@@ -48,5 +55,9 @@ NEXT_DIST_DIR=.next-test PHARMACY_API=http://127.0.0.1:8098 setsid npx next dev 
 pids+=($!)
 for _ in $(seq 120); do curl -sf -o /dev/null http://127.0.0.1:3098/ && break; sleep 1; done
 # Compile the heavy dev routes up front so first tests don't hit assertion timeouts.
-for page in /2 /3 /4 /signin /dashboard /dashboard/2 /pharmacy/gelead; do curl -s -o /dev/null --max-time 120 "http://127.0.0.1:3098$page" || true; done
+# Sign in a test persona first so /dashboard compiles instead of redirecting.
+jar="$logs/cookies"
+curl -s -o /dev/null -c "$jar" -H 'Origin: http://127.0.0.1:3098' -H 'X-Pharmacy: 1' -H 'Content-Type: application/json' \
+  -d '{"role":"Pharmacist"}' http://127.0.0.1:3098/api/v1/session || true
+for page in /2 /3 /4 /signin /dashboard /dashboard/2 /pharmacy/gelead; do curl -s -o /dev/null -b "$jar" --max-time 120 "http://127.0.0.1:3098$page" || true; done
 BASE_URL=http://127.0.0.1:3098 CHROME_CHANNEL="${CHROME_CHANNEL:-chrome}" npx playwright test "$@"

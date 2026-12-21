@@ -32,6 +32,9 @@ type Line struct {
 	ID, Qty   int
 	Batch     string
 	UnitPrice int64
+	// Order lines only: a supplier's proposed quantity and the units received so far.
+	Proposed *int
+	Received int
 }
 type Tender struct {
 	Method, Ref string

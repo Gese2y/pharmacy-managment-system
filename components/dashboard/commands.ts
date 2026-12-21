@@ -68,8 +68,9 @@ export function submit(
     return send(action === "Goods received" ? "receiving" : "orders", {
       orders: v.orders
         .filter((x) => !sample.orders.includes(x))
-        .map(({ branch, ...order }) => order),
+        .map(({ branch, notes, ...order }) => order),
       stock: v.stock?.filter((x) => !sample.stock.includes(x)).map(plain),
+      ...(details ? { details } : {}),
     });
   if (v.staff) {
     const i = v.staff.findIndex((x, i) => sample.staff[i] !== x);

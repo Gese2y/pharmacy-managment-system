@@ -67,17 +67,39 @@ export type Batch = {
   min: number;
   shelf: string;
   vendor: string;
+  onHand?: number;
+  lead?: boolean;
 };
-export const condition = (b: Batch, limit: number): Condition =>
-  !b.qty
-    ? "Out of stock"
-    : b.days <= 0
-      ? "Expired"
-      : b.days <= limit
-        ? "Near expiry"
-        : b.qty < b.min
-          ? "Low stock"
-          : "Available";
+// Stock levels belong to a product at a branch, not to one delivery. Sum the
+// unexpired batches and mark one lead batch per product to carry the
+// out-of-stock and low-stock states, so each product is flagged once.
+export const withTotals = (stock: Batch[]): Batch[] => {
+  const group = (b: Batch) => b.id + "/" + b.branch;
+  const onHand = new Map<string, number>();
+  const lead = new Map<string, Batch>();
+  // Prefer the newest usable batch, then one that is not showing as expired.
+  const rank = (b: Batch) => (b.days > 0 ? (b.qty > 0 ? 2 : 1) : b.qty ? 0 : 1);
+  for (const b of stock) {
+    const k = group(b);
+    onHand.set(k, (onHand.get(k) || 0) + (b.days > 0 ? b.qty : 0));
+    const current = lead.get(k);
+    if (!current || rank(b) > rank(current)) lead.set(k, b);
+  }
+  return stock.map((b) => ({
+    ...b,
+    onHand: onHand.get(group(b)) || 0,
+    lead: lead.get(group(b)) === b,
+  }));
+};
+export const condition = (b: Batch, limit: number): Condition => {
+  const lead = b.lead ?? true;
+  const total = b.onHand ?? b.qty;
+  if (b.qty && b.days <= 0) return "Expired";
+  if (lead && !total) return "Out of stock";
+  if (lead && total < b.min) return "Low stock";
+  if (b.qty && b.days <= limit) return "Near expiry";
+  return "Available";
+};
 export type Line = {
   id: number;
   qty: number;

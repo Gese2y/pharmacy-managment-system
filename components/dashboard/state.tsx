@@ -11,6 +11,7 @@ import {
   accessible,
   branches,
   condition,
+  withTotals,
   movers,
   account,
   type Role,
@@ -217,7 +218,9 @@ function useStore(first: Example) {
     const inScope = (r: { branch: Branch }) =>
       scope === -1 || r.branch === scope;
     const stock =
-      admin || supplier || cashier ? [] : sample.stock.filter(inScope);
+      admin || supplier || cashier
+        ? []
+        : withTotals(sample.stock.filter(inScope));
     const orders = sample.orders.filter(inScope);
     const tickets = sample.tickets.filter(inScope);
     const demand = sample.demand;

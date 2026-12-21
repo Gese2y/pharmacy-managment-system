@@ -401,7 +401,7 @@ function Risks({ compact }: { compact: boolean }) {
                     <i />
                     {t(status)}
                     {status === "Low stock"
-                      ? " · " + b.qty + " " + t("units")
+                      ? " · " + (b.onHand ?? b.qty) + " " + t("units")
                       : status === "Near expiry" || status === "Expired"
                         ? " · " + dayLabel(today, b.days, p.am)
                         : ""}

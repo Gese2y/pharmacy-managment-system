@@ -1,5 +1,11 @@
 import { api } from "../api";
-import type { Branch, Example } from "./data";
+import type { Batch, Branch, Example } from "./data";
+// Drop the display-only totals withTotals adds; the API rejects unknown fields.
+const plain = (b?: Batch) => {
+  if (!b) return b;
+  const { onHand, lead, ...batch } = b;
+  return batch;
+};
 // Accept the existing forms' immutable patches, sending only the intended changes.
 export function submit(
   sample: Example,
@@ -54,7 +60,7 @@ export function submit(
     const index = v.products.findIndex((x, i) => sample.products[i] !== x);
     const products = v.products.filter((x, i) => sample.products[i] !== x);
     const stock = products.map((_, i) =>
-      v.stock?.find((x) => x.branch === branch && x.id === index + i),
+      plain(v.stock?.find((x) => x.branch === branch && x.id === index + i)),
     );
     return send("products", { index, products, stock });
   }
@@ -63,7 +69,7 @@ export function submit(
       orders: v.orders
         .filter((x) => !sample.orders.includes(x))
         .map(({ branch, ...order }) => order),
-      stock: v.stock?.filter((x) => !sample.stock.includes(x)),
+      stock: v.stock?.filter((x) => !sample.stock.includes(x)).map(plain),
     });
   if (v.staff) {
     const i = v.staff.findIndex((x, i) => sample.staff[i] !== x);

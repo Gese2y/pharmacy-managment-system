@@ -122,11 +122,11 @@ export function useReport(name: string): Grid {
       return {
         titles: ["Product", "Branch", "On hand", "Units sold", "Reorder level"],
         rows: stock
-          .filter((b) => b.qty < b.min)
+          .filter((b) => condition(b, p.window) === "Low stock")
           .map((b) => [
             catalog[b.id],
             branches[b.branch],
-            b.qty,
+            b.onHand ?? b.qty,
             recent
               .filter((s) => s.branch === b.branch)
               .flatMap((s) => s.lines)

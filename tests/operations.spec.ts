@@ -285,7 +285,7 @@ test("Only an admin or manager can add starting stock with a new product", async
   expect(batch?.qty).toBe(40);
 });
 
-test("A supplier can quote line prices until confirming, and only on its own orders", async ({
+test("A supplier can quote line prices until confirming, and receiving sets the product cost", async ({
   request,
 }) => {
   const headers = {
@@ -346,4 +346,30 @@ test("A supplier can quote line prices until confirming, and only on its own ord
   expect(locked.orders.find((o) => o.key === key)?.lines[0].unitPrice).toBe(
     4321,
   );
+  const batch = "GR-" + crypto.randomUUID();
+  const received = await request.post("/api/v1/receiving", {
+    headers,
+    data: {
+      actorID: locked.actor.ID,
+      branch: 0,
+      revision: locked.revision,
+      action: "Goods received",
+      key: batch,
+      orders: [{ ...base, status: "Confirmed" }],
+      stock: [
+        {
+          key: batch,
+          id,
+          branch: 0,
+          vendor,
+          qty: 12,
+          days: 365,
+          min: 5,
+          shelf: "R1",
+        },
+      ],
+    },
+  });
+  expect(received.ok()).toBeTruthy();
+  expect((await login("Store keeper")).products[id].cost).toBe(4321);
 });

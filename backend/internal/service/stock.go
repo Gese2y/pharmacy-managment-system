@@ -26,6 +26,8 @@ func purchase(t *Tx, a Actor, c Command) error {
 			seen[x.ID] = true
 		}
 		t.Exec("UPDATE orders SET status='Received' WHERE code=?", ref)
+		// The price actually paid becomes the product's cost for margins and future orders.
+		t.Exec("UPDATE products p JOIN order_lines l ON l.product=p.id SET p.cost=l.price WHERE l.po=?", ref)
 		for _, x := range c.Stock {
 			if x.Qty <= 0 || x.Branch != b {
 				return Invalid

@@ -360,7 +360,7 @@ export function Work() {
           </button>
         ) : store ? (
           <>
-            {action("Receive goods")}
+            {action("Receive goods", () => go("Receiving"))}
             {action("Reorder")}
           </>
         ) : (
@@ -410,7 +410,6 @@ export function Work() {
           <>
             {action("New order")}
             {action("Reorder")}
-            {action("Receive goods")}
           </>
         ) : null,
         "Purchase orders",

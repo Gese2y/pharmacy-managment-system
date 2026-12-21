@@ -235,6 +235,8 @@ export function StockEntry({
   const [qty, count] = useState(counting ? b?.qty : 10);
   const [expiry, date] = useState("");
   if (!b) return <p>{t("No matching records")}</p>;
+  if (!counting && !order)
+    return <p>{t("Receive goods from a confirmed purchase order.")}</p>;
   return (
     <form
       className="d-form"

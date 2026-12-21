@@ -403,6 +403,8 @@ export const amharic: Record<string, string> = {
   Next: "ቀጣይ",
   No: "አይ",
   "No matching records": "የሚዛመድ መረጃ አልተገኘም",
+  "Receive goods from a confirmed purchase order.":
+    "ዕቃዎችን ከተረጋገጠ የግዢ ትዕዛዝ ብቻ ይቀበሉ።",
   Note: "ማስታወሻ",
   Offline: "ግንኙነት የለም",
   "On hand": "ያለው ብዛት",

@@ -177,3 +177,42 @@ test("Concurrent sales use server prices, reject stale versions and refund exact
     (await command(result, "requests", "Approved", "RQ-reverse")).status(),
   ).toBe(403);
 });
+
+test("Goods can only be received against a confirmed purchase order", async ({
+  request,
+}) => {
+  const headers = {
+    "X-Pharmacy": "1",
+    Origin: new URL(process.env.BASE_URL || "http://127.0.0.1:3097").origin,
+  };
+  expect(
+    (
+      await request.post("/api/v1/session", {
+        headers,
+        data: { role: "Store keeper" },
+      })
+    ).ok(),
+  ).toBeTruthy();
+  const store = (await (
+    await request.get("/api/v1/workspace")
+  ).json()) as Example;
+  const batch = store.stock.find((b) => b.branch === 0 && b.days > 0)!;
+  const key = "GR-" + crypto.randomUUID();
+  const received = await request.post("/api/v1/receiving", {
+    headers,
+    data: {
+      actorID: store.actor.ID,
+      branch: 0,
+      revision: store.revision,
+      action: "Goods received",
+      key,
+      orders: [],
+      stock: [{ ...batch, key, qty: 25, days: 365 }],
+    },
+  });
+  expect(received.status()).toBe(422);
+  const after = (await (
+    await request.get("/api/v1/workspace")
+  ).json()) as Example;
+  expect(after.stock.some((b) => b.key === key)).toBeFalsy();
+});

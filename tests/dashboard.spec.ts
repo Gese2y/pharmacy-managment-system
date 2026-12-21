@@ -116,10 +116,14 @@ test("Store keeper drafts POs by supplier, sends one and receives stock", async 
   await expect(page.locator(".filters select")).toHaveValue("Draft");
   await page.locator("tbody tr").first().click();
   await page.getByText("Send order").click();
+  // Unconfirmed orders cannot be received, and Inventory only links to Receiving.
+  await page.locator("tbody tr").first().click();
+  await expect(page.locator("dialog")).not.toContainText("Receive goods");
+  await page.locator("dialog").getByLabel("Close").click();
+  await nav(page, "Inventory");
   await page.getByText("Receive goods", { exact: true }).click();
-  await page.locator("input[type=date]").fill("2035-06-30");
-  await page.locator("dialog .primary").click();
-  await expect(page.locator("tbody tr").first()).toContainText("GR-");
+  await expect(page.locator(".d-modal[open]")).toHaveCount(0);
+  await expect(page.locator(".dataPanel h2")).toContainText("Purchase orders");
   await role(page, "Supplier");
   await expect(page.locator(".pending").first()).toContainText("Abay Medical");
   await expect(page.locator(".pending").first()).not.toContainText(

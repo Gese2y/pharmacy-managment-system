@@ -9,25 +9,23 @@ func purchase(t *Tx, a Actor, c Command) error {
 	keeper := a.Role == model.Store
 	b := c.Branch
 	if c.Action == "Goods received" {
-		if !keeper || len(c.Stock) == 0 || len(c.Orders) > 1 {
+		if !keeper || len(c.Stock) == 0 || len(c.Orders) != 1 {
 			return Invalid
 		}
-		ref := c.Key
-		if len(c.Orders) > 0 {
-			o := c.Orders[0]
-			ref = o.Key
-			if t.Int("SELECT COUNT(*) FROM orders WHERE code=? AND vendor=? AND branch=? AND status IN ('Confirmed','In transit')", ref, o.Vendor, b) != 1 || int(t.Int("SELECT COUNT(*) FROM order_lines WHERE po=?", ref)) != len(c.Stock) {
+		// Stock only enters through a confirmed or in-transit purchase order.
+		o := c.Orders[0]
+		ref := o.Key
+		if t.Int("SELECT COUNT(*) FROM orders WHERE code=? AND vendor=? AND branch=? AND status IN ('Confirmed','In transit')", ref, o.Vendor, b) != 1 || int(t.Int("SELECT COUNT(*) FROM order_lines WHERE po=?", ref)) != len(c.Stock) {
+			return Invalid
+		}
+		seen := map[int]bool{}
+		for _, x := range c.Stock {
+			if seen[x.ID] || x.Vendor != o.Vendor || t.Int("SELECT qty FROM order_lines WHERE po=? AND product=?", ref, x.ID) != int64(x.Qty) {
 				return Invalid
 			}
-			seen := map[int]bool{}
-			for _, x := range c.Stock {
-				if seen[x.ID] || x.Vendor != o.Vendor || t.Int("SELECT qty FROM order_lines WHERE po=? AND product=?", ref, x.ID) != int64(x.Qty) {
-					return Invalid
-				}
-				seen[x.ID] = true
-			}
-			t.Exec("UPDATE orders SET status='Received' WHERE code=?", ref)
+			seen[x.ID] = true
 		}
+		t.Exec("UPDATE orders SET status='Received' WHERE code=?", ref)
 		for _, x := range c.Stock {
 			if x.Qty <= 0 || x.Branch != b {
 				return Invalid

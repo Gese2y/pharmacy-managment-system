@@ -112,10 +112,10 @@ function Location({
   vendor: string;
   select: (v: string) => void;
 }) {
-  const { t, admin, sample } = useDash();
+  const { t, admin, manager, sample } = useDash();
   return (
     <div className="formPair">
-      {admin && (
+      {(admin || manager) && (
         <label>
           {t("Branch")}
           <select
@@ -195,7 +195,9 @@ export function Products() {
   );
 }
 export function ProductForm({ id }: { id: string }) {
-  const { sample, p, t, record, today, close, admin } = useDash();
+  const { sample, p, t, record, today, close, admin, manager } = useDash();
+  // Starting stock skips purchasing, so only an admin or manager may set it.
+  const opening = admin || manager;
   const index = id === "" ? -1 : Number(id);
   const current = sample.products[index];
   const batches = sample.stock.filter(
@@ -389,11 +391,18 @@ export function ProductForm({ id }: { id: string }) {
         {input("Shelf", "Shelf", existing?.shelf)}
         {input("Minimum", "Reorder level", existing?.min ?? 10, "number")}
       </div>
-      {!existing && (
+      {!existing && opening && (
         <div className="formPair">
           {input("Stock", "Opening stock", 0, "number")}
           {input("Expiry", "Expiry", undefined, "date")}
         </div>
+      )}
+      {!existing && !opening && (
+        <small>
+          {t(
+            "New products start with no stock. Order stock through Purchasing.",
+          )}
+        </small>
       )}
       {current && admin && (
         <small>{t("Product details apply to both branches.")}</small>
@@ -410,7 +419,7 @@ export function ProductForm({ id }: { id: string }) {
   );
 }
 export function ImportProducts() {
-  const { t, p, sample, today } = useDash();
+  const { t, p, sample, today, store } = useDash();
   const [branch, choose] = useState<Branch>(p.scope === 1 ? 1 : 0);
   const [vendor, select] = useState(
     sample.suppliers.find((v) => v.active)?.name || "",
@@ -458,7 +467,10 @@ export function ImportProducts() {
           );
           return;
         }
-        const problem = check(parsed.data, goods, today);
+        const problem =
+          store && parsed.data.Stock > 0
+            ? "Only an admin or manager can add starting stock."
+            : check(parsed.data, goods, today);
         if (problem) {
           fail(prefix + t(problem));
           return;

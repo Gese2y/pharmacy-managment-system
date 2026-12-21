@@ -81,7 +81,7 @@ func Apply(t *Tx, a Actor, resource string, c Command) error {
 	var e error
 	switch resource {
 	case "products":
-		if !admin && !keeper {
+		if !admin && !keeper && !manager {
 			return Denied
 		}
 		if len(c.Products) < 1 || len(c.Products) > 250 {
@@ -103,7 +103,7 @@ func Apply(t *Tx, a Actor, resource string, c Command) error {
 			args := []any{p.Name, p.Category, money(p.Price), money(p.Cost), p.Rx || p.Controlled, p.Controlled, p.Pack, p.Tax, p.Active}
 			if editing {
 				id = c.Index
-				if keeper && t.Int("SELECT COUNT(*) FROM products WHERE id=? AND price=? AND cost=? AND tax=? AND rx=? AND controlled=?", id, money(p.Price), money(p.Cost), p.Tax, p.Rx, p.Controlled) != 1 {
+				if !admin && t.Int("SELECT COUNT(*) FROM products WHERE id=? AND price=? AND cost=? AND tax=? AND rx=? AND controlled=?", id, money(p.Price), money(p.Cost), p.Tax, p.Rx, p.Controlled) != 1 {
 					return Denied
 				}
 				if !p.Active && t.Int("SELECT COUNT(*) FROM rx_items i JOIN prescriptions p ON i.rx=p.code WHERE product=? AND status<>'Dispensed'", id) > 0 {
@@ -124,6 +124,10 @@ func Apply(t *Tx, a Actor, resource string, c Command) error {
 				x := c.Stock[i]
 				if x.ID != id || x.Branch != b || x.Min < 0 || !valid(x.Shelf) || !active(t, "suppliers", x.Vendor) {
 					return Invalid
+				}
+				// Starting stock skips purchasing, so only an admin or manager may set it.
+				if keeper && x.Qty != 0 {
+					return Denied
 				}
 				if editing && t.Int("SELECT COUNT(*) FROM batches WHERE product=? AND branch=?", id, b) > 0 {
 					t.Exec("UPDATE batches SET minimum=?,shelf=?,vendor=? WHERE product=? AND branch=?", x.Min, x.Shelf, x.Vendor, id, b)

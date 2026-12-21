@@ -218,6 +218,10 @@ export const amharic: Record<string, string> = {
   None: "የለም",
   "Opening hours": "የሥራ ሰዓት",
   "Opening stock": "የመጀመሪያ ክምችት",
+  "Only an admin or manager can add starting stock.":
+    "የመጀመሪያ ክምችት መጨመር የሚችሉት የሥርዓት አስተዳዳሪ ወይም ሥራ አስኪያጅ ብቻ ናቸው።",
+  "New products start with no stock. Order stock through Purchasing.":
+    "አዲስ ምርቶች ያለ ክምችት ይጀምራሉ። ክምችቱን በግዢ ትዕዛዝ ያስገቡ።",
   Optional: "አማራጭ",
   Pack: "ጥቅል",
   "Payment collected": "ክፍያ ተቀብለዋል",

@@ -216,3 +216,71 @@ test("Goods can only be received against a confirmed purchase order", async ({
   ).json()) as Example;
   expect(after.stock.some((b) => b.key === key)).toBeFalsy();
 });
+
+test("Only an admin or manager can add starting stock with a new product", async ({
+  request,
+}) => {
+  const headers = {
+    "X-Pharmacy": "1",
+    Origin: new URL(process.env.BASE_URL || "http://127.0.0.1:3097").origin,
+  };
+  async function login(role: Role) {
+    expect(
+      (await request.post("/api/v1/session", { headers, data: { role } })).ok(),
+    ).toBeTruthy();
+    return (await (await request.get("/api/v1/workspace")).json()) as Example;
+  }
+  const add = (s: Example, name: string, qty: number) => {
+    const id = s.products.length;
+    const tag = crypto.randomUUID().slice(0, 8);
+    return request.post("/api/v1/products", {
+      headers,
+      data: {
+        actorID: s.actor.ID,
+        branch: 0,
+        revision: s.revision,
+        action: "Product added",
+        key: name,
+        index: id,
+        products: [
+          {
+            name: name + " " + tag,
+            category: "Test",
+            codes: ["T" + tag],
+            price: 1000,
+            cost: 500,
+            rx: false,
+            controlled: false,
+            pack: 1,
+            tax: 0,
+            active: true,
+          },
+        ],
+        stock: [
+          {
+            key: "IN-" + tag,
+            id,
+            branch: 0,
+            vendor: s.suppliers.find((v) => v.active)!.name,
+            qty,
+            shelf: "T1",
+            min: 5,
+            days: 365,
+          },
+        ],
+      },
+    });
+  };
+  const keeper = await login("Store keeper");
+  expect((await add(keeper, "Keeper stock", 40)).status()).toBe(403);
+  expect(
+    (await add(await login("Store keeper"), "Keeper empty", 0)).ok(),
+  ).toBeTruthy();
+  const manager = await login("Manager");
+  expect((await add(manager, "Manager stock", 40)).ok()).toBeTruthy();
+  const after = await login("Manager");
+  const batch = after.stock.find((b) =>
+    after.products[b.id]?.name.startsWith("Manager stock"),
+  );
+  expect(batch?.qty).toBe(40);
+});

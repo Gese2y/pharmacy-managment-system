@@ -282,11 +282,13 @@ test("A manual order moves through supplier confirmation, tracking and receiving
   await page.getByText("Create draft ·").click();
   await page.locator("tbody tr").first().click();
   await button(page, "Edit order").click();
-  await expect(page.locator(".quickRow")).toHaveCount(2);
-  await page.locator(".quickRow").first().click();
+  await expect(page.locator(".orderLine")).toHaveCount(2);
+  await page.locator(".orderLine").first().getByText("Remove").click();
+  await page.locator(".orderLine input").fill("7");
   await page.getByText("Save draft ·").click();
   await page.locator("tbody tr").first().click();
   await expect(page.locator("dialog")).toContainText("Draft");
+  await expect(page.locator("dialog")).toContainText("7 ×");
   await button(page, "Send order").click();
   await role(page, "Supplier");
   await nav(page, "Purchasing");

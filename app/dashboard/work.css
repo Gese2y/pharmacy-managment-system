@@ -80,7 +80,8 @@
 }
 .dash select:not(.scope select),
 .filters label,
-.d-form input:not([type="checkbox"]) {
+.d-form input:not([type="checkbox"]),
+.orderLine input {
   background: #fafbff;
   border: 1px solid var(--border);
   border-radius: 11px;
@@ -173,6 +174,17 @@ button.quickRow:not(:disabled):hover {
   display: block;
   color: var(--sub);
   font-size: 12px;
+}
+.orderLine {
+  gap: 12px;
+}
+.orderLine span {
+  flex: 1;
+}
+.orderLine input {
+  width: 88px;
+  height: 38px;
+  text-align: right;
 }
 .d-body .textLink {
   align-self: flex-start;

@@ -650,24 +650,46 @@ export function PurchaseForm({ code }: { code?: string }) {
       </form>
       <div>
         {lines.map((l) => (
-          <button
-            className="quickRow"
-            key={l.id}
-            onClick={() => set(lines.filter((v) => v.id !== l.id))}
-          >
+          <div className="quickRow orderLine" key={l.id}>
             <span>
               {goods(l.id).name}
               <small>
-                {l.qty} × {format(l.unitPrice, true)} ETB
+                × {format(l.unitPrice, true)} ETB ={" "}
+                {format(l.qty * l.unitPrice, true)} ETB
               </small>
             </span>
-            <span className="textLink">{t("Remove")}</span>
-          </button>
+            <input
+              type="number"
+              aria-label={t("Quantity") + " · " + goods(l.id).name}
+              min={1}
+              max={99999}
+              required
+              value={l.qty || ""}
+              onChange={(e) =>
+                set(
+                  lines.map((v) =>
+                    v.id === l.id
+                      ? { ...v, qty: Math.trunc(Number(e.target.value)) }
+                      : v,
+                  ),
+                )
+              }
+            />
+            <button
+              type="button"
+              className="textLink"
+              onClick={() => set(lines.filter((v) => v.id !== l.id))}
+            >
+              {t("Remove")}
+            </button>
+          </div>
         ))}
       </div>
       <button
         className="d-btn primary"
-        disabled={!lines.length}
+        disabled={
+          !lines.length || lines.some((l) => !(l.qty >= 1 && l.qty <= 99999))
+        }
         onClick={() => {
           record(
             {

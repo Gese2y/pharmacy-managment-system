@@ -371,23 +371,28 @@ export function Work() {
           "Product",
           "Batch",
           "Branch",
-          "On hand",
+          "In batch",
+          "Total stock",
+          "Minimum",
           "Expiry",
           "Status",
           ...(name === "Alerts" ? ["Read"] : []),
         ],
+        // Low stock compares the product's total at the branch with its minimum.
         list.map((b) => [
           catalog[b.id],
           b.key,
           branches[b.branch],
           b.qty,
+          b.onHand ?? b.qty,
+          b.minimum ?? b.min,
           date(b.days),
           condition(b, p.window),
           ...(name === "Alerts"
             ? [sample.read.includes(b.key) ? "Yes" : "No"]
             : []),
         ]),
-        5,
+        7,
         (i) => open("Batch", list[i].key),
         tasks,
       );

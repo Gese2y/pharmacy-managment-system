@@ -1873,7 +1873,12 @@ export function ReorderPage() {
         .flatMap((o) => o.lines)
         .filter((l) => l.id === b.id)
         .reduce((n, l) => n + l.qty - (l.received ?? 0), 0);
-      const need = Math.ceil((vendor.lead * sold) / 30) + b.min;
+      const min = b.minimum ?? b.min;
+      // Cover expected sales over the lead time and stay above the minimum.
+      const need = Math.max(
+        Math.ceil((vendor.lead * sold) / 30) + min,
+        min > 0 ? min + 1 : 0,
+      );
       const short = need - onHand - incoming;
       return short > 0
         ? [

@@ -48,7 +48,8 @@ func addBatch(t *Tx, b model.Batch, action, ref string) error {
 	if !code.MatchString(b.Key) || b.Qty < 0 || b.Qty > 999999 || b.Min < 0 || b.Days < 1 || b.Days > 36500 || !valid(b.Shelf) || !active(t, "suppliers", b.Vendor) {
 		return Invalid
 	}
-	t.Exec("INSERT INTO batches(code,product,branch,vendor,qty,expires,minimum,shelf) VALUES(?,?,?,?,0,DATE_ADD(CURDATE(),INTERVAL ? DAY),?,?)", b.Key, b.ID, b.Branch, b.Vendor, b.Days, b.Min, b.Shelf)
+	// The minimum belongs to the product at a branch, so a new delivery keeps the one already set.
+	t.Exec("INSERT INTO batches(code,product,branch,vendor,qty,expires,minimum,shelf) VALUES(?,?,?,?,0,DATE_ADD(CURDATE(),INTERVAL ? DAY),COALESCE((SELECT m FROM (SELECT MAX(minimum) m FROM batches WHERE product=? AND branch=?) x),?),?)", b.Key, b.ID, b.Branch, b.Vendor, b.Days, b.ID, b.Branch, b.Min, b.Shelf)
 	change(t, b.Key, b.Qty, action, ref)
 	return t.Err
 }
@@ -103,7 +104,8 @@ func Apply(t *Tx, a Actor, resource string, c Command) error {
 			args := []any{p.Name, p.Category, money(p.Price), money(p.Cost), p.Rx || p.Controlled, p.Controlled, p.Pack, p.Tax, p.Active}
 			if editing {
 				id = c.Index
-				if !admin && t.Int("SELECT COUNT(*) FROM products WHERE id=? AND price=? AND cost=? AND tax=? AND rx=? AND controlled=?", id, money(p.Price), money(p.Cost), p.Tax, p.Rx, p.Controlled) != 1 {
+				// Managers and store keepers set selling prices; cost, VAT and prescription rules stay with the admin.
+				if !admin && t.Int("SELECT COUNT(*) FROM products WHERE id=? AND cost=? AND tax=? AND rx=? AND controlled=?", id, money(p.Cost), p.Tax, p.Rx, p.Controlled) != 1 {
 					return Denied
 				}
 				if !p.Active && t.Int("SELECT COUNT(*) FROM rx_items i JOIN prescriptions p ON i.rx=p.code WHERE product=? AND status<>'Dispensed'", id) > 0 {
@@ -125,13 +127,16 @@ func Apply(t *Tx, a Actor, resource string, c Command) error {
 				if x.ID != id || x.Branch != b || x.Min < 0 || !valid(x.Shelf) || !active(t, "suppliers", x.Vendor) {
 					return Invalid
 				}
+				if editing && t.Int("SELECT COUNT(*) FROM batches WHERE product=? AND branch=?", id, b) > 0 {
+					// Editing keeps the stock as it is; only the minimum, shelf and supplier change.
+					t.Exec("UPDATE batches SET minimum=?,shelf=?,vendor=? WHERE product=? AND branch=?", x.Min, x.Shelf, x.Vendor, id, b)
+					continue
+				}
 				// Starting stock skips purchasing, so only an admin or manager may set it.
 				if keeper && x.Qty != 0 {
 					return Denied
 				}
-				if editing && t.Int("SELECT COUNT(*) FROM batches WHERE product=? AND branch=?", id, b) > 0 {
-					t.Exec("UPDATE batches SET minimum=?,shelf=?,vendor=? WHERE product=? AND branch=?", x.Min, x.Shelf, x.Vendor, id, b)
-				} else if e = addBatch(t, x, act, k); e != nil {
+				if e = addBatch(t, x, act, k); e != nil {
 					return e
 				}
 			}

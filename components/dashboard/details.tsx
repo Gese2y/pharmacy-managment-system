@@ -319,7 +319,7 @@ export function Details({ name, id }: { name: string; id: string }) {
             ["Supplier", b.vendor],
             ["Expiry", date(b.days)],
             ["On hand", b.qty],
-            ["Reorder level", b.min],
+            ["Minimum stock", b.minimum ?? b.min],
             ["Value (ETB)", format(b.qty * cost(b.id), true)],
           ]}
         />

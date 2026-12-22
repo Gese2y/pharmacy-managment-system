@@ -69,6 +69,8 @@ export type Batch = {
   vendor: string;
   onHand?: number;
   lead?: boolean;
+  // The product's minimum at this branch, the highest set on any of its batches.
+  minimum?: number;
   // Direct receipts only: the unit cost paid, in cents.
   cost?: number;
 };
@@ -78,18 +80,21 @@ export type Batch = {
 export const withTotals = (stock: Batch[]): Batch[] => {
   const group = (b: Batch) => b.id + "/" + b.branch;
   const onHand = new Map<string, number>();
+  const minimum = new Map<string, number>();
   const lead = new Map<string, Batch>();
   // Prefer the newest usable batch, then one that is not showing as expired.
   const rank = (b: Batch) => (b.days > 0 ? (b.qty > 0 ? 2 : 1) : b.qty ? 0 : 1);
   for (const b of stock) {
     const k = group(b);
     onHand.set(k, (onHand.get(k) || 0) + (b.days > 0 ? b.qty : 0));
+    minimum.set(k, Math.max(minimum.get(k) || 0, b.min));
     const current = lead.get(k);
     if (!current || rank(b) > rank(current)) lead.set(k, b);
   }
   return stock.map((b) => ({
     ...b,
     onHand: onHand.get(group(b)) || 0,
+    minimum: minimum.get(group(b)) || 0,
     lead: lead.get(group(b)) === b,
   }));
 };
@@ -98,7 +103,9 @@ export const condition = (b: Batch, limit: number): Condition => {
   const total = b.onHand ?? b.qty;
   if (b.qty && b.days <= 0) return "Expired";
   if (lead && !total) return "Out of stock";
-  if (lead && total < b.min) return "Low stock";
+  // At or below the minimum is time to reorder. A minimum of 0 means no reorder level.
+  const min = b.minimum ?? b.min;
+  if (lead && min > 0 && total <= min) return "Low stock";
   if (b.qty && b.days <= limit) return "Near expiry";
   return "Available";
 };

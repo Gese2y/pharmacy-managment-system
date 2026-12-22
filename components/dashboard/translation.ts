@@ -715,4 +715,8 @@ export const amharic: Record<string, string> = {
   Create: "አዘጋጅ",
   draft: "ረቂቅ",
   drafts: "ረቂቆች",
+  "Minimum stock": "ዝቅተኛ ክምችት",
+  "In batch": "በዚህ ባች",
+  "Total stock": "ጠቅላላ ክምችት",
+  Minimum: "ዝቅተኛ",
 };

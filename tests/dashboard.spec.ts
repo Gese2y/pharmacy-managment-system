@@ -69,7 +69,7 @@ test("Branch totals reconcile with both designs and stock opens filtered batches
   await expect(page.getByText("No matching records")).toBeVisible();
   await page.locator(".filters input").fill("");
   await page.locator("tbody tr").first().click();
-  await expect(page.locator("dialog")).toContainText("Reorder level");
+  await expect(page.locator("dialog")).toContainText("Minimum stock");
   await page.keyboard.press("Escape");
   await nav(page, "Alerts");
   await page.getByText("Mark all read").click();

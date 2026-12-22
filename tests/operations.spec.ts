@@ -1,6 +1,11 @@
 import { test } from "./database";
 import { expect } from "@playwright/test";
-import type { Example, Role } from "../components/dashboard/data";
+import {
+  condition,
+  withTotals,
+  type Example,
+  type Role,
+} from "../components/dashboard/data";
 
 test("Stock transfers commit once, stale counts fail, and roles stay scoped", async ({
   request,
@@ -808,4 +813,90 @@ test("Only a store keeper can receive stock without an order, with a reference a
   const id = after.products.findIndex((p) => p.active);
   expect(after.products[id].cost).toBe(900);
   expect(after.stock.filter((b) => b.key.startsWith("DR-"))).toHaveLength(1);
+});
+
+test("Low stock uses the product total at or below its minimum", () => {
+  const batch = {
+    id: 1,
+    branch: 0 as const,
+    days: 300,
+    shelf: "A",
+    vendor: "V",
+  };
+  const level = (qtys: number[], min: number) =>
+    condition(
+      withTotals(
+        qtys.map((qty, i) => ({ ...batch, key: "B" + i, qty, min })),
+      )[0],
+      90,
+    );
+  expect(level([8, 12], 20)).toBe("Low stock");
+  expect(level([8, 13], 20)).toBe("Available");
+  expect(level([20], 20)).toBe("Low stock");
+  expect(level([21], 20)).toBe("Available");
+  expect(level([0], 20)).toBe("Out of stock");
+  expect(level([3], 0)).toBe("Available");
+});
+
+test("Admins, managers and store keepers set selling prices; only the admin changes cost", async ({
+  request,
+}) => {
+  const headers = {
+    "X-Pharmacy": "1",
+    Origin: new URL(process.env.BASE_URL || "http://127.0.0.1:3097").origin,
+  };
+  async function login(role: Role) {
+    expect(
+      (await request.post("/api/v1/session", { headers, data: { role } })).ok(),
+    ).toBeTruthy();
+    return (await (await request.get("/api/v1/workspace")).json()) as Example;
+  }
+  const update = (
+    s: Example,
+    change: { price?: number; cost?: number },
+    min?: number,
+  ) => {
+    const index = s.products.findIndex((p) => p.active);
+    const batch = s.stock.find((b) => b.id === index && b.branch === 0)!;
+    const { onHand, lead, minimum, ...plain } = batch;
+    (void onHand, lead, minimum);
+    return request.post("/api/v1/products", {
+      headers,
+      data: {
+        actorID: s.actor.ID,
+        branch: 0,
+        revision: s.revision,
+        action: "Product updated",
+        key: s.products[index].name,
+        index,
+        products: [{ ...s.products[index], ...change }],
+        stock: [{ ...plain, min: min ?? plain.min }],
+      },
+    });
+  };
+  const price = async () =>
+    (await login("Manager")).products.find((p) => p.active)!.price;
+  expect(
+    (await update(await login("Manager"), { price: 4321 })).ok(),
+  ).toBeTruthy();
+  expect(await price()).toBe(4321);
+  expect(
+    (await update(await login("Store keeper"), { price: 5555 })).ok(),
+  ).toBeTruthy();
+  expect(await price()).toBe(5555);
+  // Store keepers also set the minimum of a product that has stock.
+  expect((await update(await login("Store keeper"), {}, 77)).ok()).toBeTruthy();
+  const after = await login("Store keeper");
+  const index = after.products.findIndex((p) => p.active);
+  expect(
+    after.stock
+      .filter((b) => b.id === index && b.branch === 0)
+      .every((b) => b.min === 77),
+  ).toBeTruthy();
+  expect(
+    (await update(await login("Store keeper"), { cost: 1 })).status(),
+  ).toBe(403);
+  expect((await update(await login("Pharmacist"), { price: 1 })).status()).toBe(
+    403,
+  );
 });

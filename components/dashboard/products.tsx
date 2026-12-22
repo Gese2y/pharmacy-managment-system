@@ -207,6 +207,11 @@ export function ProductForm({ id }: { id: string }) {
     batches[0]?.branch ?? (p.scope === 1 ? 1 : 0),
   );
   const existing = batches.find((b) => b.branch === branch);
+  // One minimum per product and branch: the highest on any of its batches.
+  const minimum = Math.max(
+    0,
+    ...batches.filter((b) => b.branch === branch).map((b) => b.min),
+  );
   const [vendor, select] = useState(
     existing?.vendor || sample.suppliers.find((v) => v.active)?.name || "",
   );
@@ -224,7 +229,7 @@ export function ProductForm({ id }: { id: string }) {
       {t(label)}
       <input
         name={key}
-        readOnly={!!current && !admin && ["Price", "Cost"].includes(key)}
+        readOnly={!!current && !admin && key === "Cost"}
         defaultValue={initial}
         type={type}
         min={type === "date" ? today : min}
@@ -389,7 +394,7 @@ export function ProductForm({ id }: { id: string }) {
       />
       <div className="formPair" key={branch}>
         {input("Shelf", "Shelf", existing?.shelf)}
-        {input("Minimum", "Reorder level", existing?.min ?? 10, "number")}
+        {input("Minimum", "Minimum stock", existing ? minimum : 10, "number")}
       </div>
       {!existing && opening && (
         <div className="formPair">

@@ -3,7 +3,7 @@ import type { Batch, Branch, Example } from "./data";
 // Drop the display-only totals withTotals adds; the API rejects unknown fields.
 const plain = (b?: Batch) => {
   if (!b) return b;
-  const { onHand, lead, ...batch } = b;
+  const { onHand, lead, minimum, ...batch } = b;
   return batch;
 };
 const receiving = ["Goods received", "Direct receipt"];

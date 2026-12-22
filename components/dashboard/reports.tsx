@@ -131,7 +131,7 @@ export function useReport(name: string): Grid {
               .filter((s) => s.branch === b.branch)
               .flatMap((s) => s.lines)
               .reduce((n, l) => (l.id === b.id ? n + l.qty : n), 0),
-            b.min,
+            b.minimum ?? b.min,
           ]),
       };
     default:

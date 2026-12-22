@@ -69,6 +69,8 @@ export type Batch = {
   vendor: string;
   onHand?: number;
   lead?: boolean;
+  // Direct receipts only: the unit cost paid, in cents.
+  cost?: number;
 };
 // Stock levels belong to a product at a branch, not to one delivery. Sum the
 // unexpired batches and mark one lead batch per product to carry the
@@ -398,5 +400,5 @@ export const accessible: Record<Role, string[]> = {
     "Backups",
     "Settings",
   ],
-  Supplier: ["Overview", "Purchasing", "Requests"],
+  Supplier: ["Overview", "Purchasing", "Requests", "Alerts"],
 };

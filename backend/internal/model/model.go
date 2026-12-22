@@ -27,6 +27,8 @@ type Product struct {
 type Batch struct {
 	ID, Branch, Qty, Days, Min int
 	Key, Shelf, Vendor         string
+	// Direct receipts only: the unit cost paid, in cents.
+	Cost int64
 }
 type Line struct {
 	ID, Qty   int

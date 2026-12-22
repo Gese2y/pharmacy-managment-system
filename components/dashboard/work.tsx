@@ -19,6 +19,7 @@ import {
   Products,
   ImportProducts,
   PurchaseForm,
+  DirectReceipt,
 } from "./products";
 import { Team, StaffForm, Backups, Rules } from "./admin";
 import {
@@ -231,6 +232,8 @@ function Content({ name, id }: { name: string; id: string }) {
       return <NewRequest code={id} />;
     case "Reorder":
       return <Reorder />;
+    case "Receive without order":
+      return <DirectReceipt />;
     case "Record count":
     case "Receive goods":
       return <StockEntry counting={name === "Record count"} code={id} />;
@@ -394,13 +397,15 @@ export function Work() {
         (i) => open("Batch", list[i].key),
         tasks,
       );
-      if (name !== "Alerts" || !messages.length) return table;
+      // Suppliers hold no stock, so their alerts are order messages only.
+      if (name !== "Alerts" || (!messages.length && !supplier)) return table;
       return (
         <>
           <section className="tile dataPanel messageAlerts">
             <h2>
               {t("New messages")} <small>{messages.length}</small>
             </h2>
+            {!messages.length && <p>{t("No new messages")}</p>}
             {messages.map((m) => (
               <button
                 key={m.id}
@@ -417,7 +422,7 @@ export function Work() {
               </button>
             ))}
           </section>
-          {table}
+          {!supplier && table}
         </>
       );
     }
@@ -439,6 +444,7 @@ export function Work() {
           <>
             {action("New order")}
             {action("Reorder")}
+            {action("Receive without order")}
           </>
         ) : null,
         "Purchase orders",

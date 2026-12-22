@@ -9,6 +9,26 @@ import (
 func purchase(t *Tx, a Actor, c Command) error {
 	keeper := a.Role == model.Store
 	b := c.Branch
+	if c.Action == "Direct receipt" {
+		// Stock bought without a purchase order, such as a local cash purchase or
+		// a donation. The receipt or invoice number is kept as the reference.
+		ref := strings.TrimSpace(c.Details)
+		if !keeper || len(c.Stock) == 0 || len(c.Stock) > 50 || len(c.Orders) != 0 || !valid(ref) || len([]rune(ref)) > 60 {
+			return Invalid
+		}
+		seen := map[int]bool{}
+		for _, x := range c.Stock {
+			if seen[x.ID] || x.Branch != b || x.Qty <= 0 || x.Cost <= 0 || x.Cost > 100000000 || t.Int("SELECT COUNT(*) FROM products WHERE id=? AND active", x.ID) != 1 {
+				return Invalid
+			}
+			seen[x.ID] = true
+			t.Exec("UPDATE products SET cost=? WHERE id=?", money(x.Cost), x.ID)
+			if e := addBatch(t, x, c.Action, ref); e != nil {
+				return e
+			}
+		}
+		return t.Err
+	}
 	if c.Action == "Goods received" {
 		if !keeper || len(c.Stock) == 0 || len(c.Orders) != 1 {
 			return Invalid

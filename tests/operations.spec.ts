@@ -744,3 +744,60 @@ test("A supplier's price and quantity changes notify the store keeper once", asy
   await login("Store keeper");
   expect(await unread()).toHaveLength(1);
 });
+
+test("Only a store keeper can receive stock without an order, with a reference and cost", async ({
+  request,
+}) => {
+  const headers = {
+    "X-Pharmacy": "1",
+    Origin: new URL(process.env.BASE_URL || "http://127.0.0.1:3097").origin,
+  };
+  async function login(role: Role) {
+    expect(
+      (await request.post("/api/v1/session", { headers, data: { role } })).ok(),
+    ).toBeTruthy();
+    return (await (await request.get("/api/v1/workspace")).json()) as Example;
+  }
+  const receive = (s: Example, details: string, cost: number) => {
+    const key = "DR-" + crypto.randomUUID();
+    const id = s.products.findIndex((p) => p.active);
+    return request.post("/api/v1/receiving", {
+      headers,
+      data: {
+        actorID: s.actor.ID,
+        branch: 0,
+        revision: s.revision,
+        action: "Direct receipt",
+        key,
+        details,
+        orders: [],
+        stock: [
+          {
+            key,
+            id,
+            branch: 0,
+            qty: 6,
+            days: 400,
+            min: 0,
+            shelf: "B1",
+            vendor: s.suppliers.find((v) => v.active)!.name,
+            cost,
+          },
+        ],
+      },
+    });
+  };
+  expect((await receive(await login("Manager"), "INV-1", 900)).status()).toBe(
+    403,
+  );
+  const store = await login("Store keeper");
+  expect((await receive(store, " ", 900)).status()).toBe(422);
+  expect((await receive(store, "INV-1", 0)).status()).toBe(422);
+  expect((await receive(store, "INV-1", 900)).status()).toBe(200);
+  const after = (await (
+    await request.get("/api/v1/workspace")
+  ).json()) as Example;
+  const id = after.products.findIndex((p) => p.active);
+  expect(after.products[id].cost).toBe(900);
+  expect(after.stock.filter((b) => b.key.startsWith("DR-"))).toHaveLength(1);
+});

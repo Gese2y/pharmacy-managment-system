@@ -59,7 +59,7 @@ var actions = map[string][]string{
 	"suppliers": {"Supplier saved"}, "customers": {"Customer added", "Customer updated", "Reminder logged"},
 	"collections": {"Payment collected"}, "prescriptions": {"Prescription added", "Preparing", "Ready"},
 	"sales": {"Sale recorded"}, "requests": {"Request created", "Count submitted", "Approved", "Rejected", "Reply added", "In transit", "Received"},
-	"orders": {"Draft orders created", "Draft updated", "Sent", "Confirmed", "In transit", "Delivery updated", "Note added", "Changes approved", "Changes rejected", "Remainder closed"}, "receiving": {"Goods received"},
+	"orders": {"Draft orders created", "Draft updated", "Sent", "Confirmed", "In transit", "Delivery updated", "Note added", "Changes approved", "Changes rejected", "Remainder closed"}, "receiving": {"Goods received", "Direct receipt"},
 	"alerts": {"Alerts read"}, "drawer": {"Shift opened", "Shift closed"}, "backup": {"Create backup", "Replace backup"}, "restore": {"Restore backup"},
 }
 

@@ -393,3 +393,114 @@ test("A supplier message notifies the store keeper and clears once the order is 
     /message/,
   );
 });
+test("A store keeper message notifies the supplier through their own bell and alerts", async ({
+  page,
+  request,
+}) => {
+  const headers = {
+    Origin: new URL(process.env.BASE_URL || "http://127.0.0.1:3097").origin,
+    "X-Pharmacy": "1",
+  };
+  // The store keeper acts through a separate API session; the page stays the supplier.
+  const as = async (role: string) => {
+    await request.post("/api/v1/session", { headers, data: { role } });
+    return (await (await request.get("/api/v1/workspace")).json()) as {
+      actor: { ID: number; Area: string };
+      revision: number;
+      products: { active: boolean }[];
+    };
+  };
+  const vendor = (await as("Supplier")).actor.Area;
+  const key = "PO-" + crypto.randomUUID();
+  const base = { key, vendor, status: "Draft", eta: "", invoice: "" };
+  const post = async (action: string, order: object, extra = {}) => {
+    const s = await as("Store keeper");
+    return request.post("/api/v1/orders", {
+      headers,
+      data: {
+        actorID: s.actor.ID,
+        branch: 0,
+        revision: s.revision,
+        action,
+        key,
+        orders: [order],
+        ...extra,
+      },
+    });
+  };
+  const id = (await as("Store keeper")).products.findIndex((p) => p.active);
+  await post("Draft orders created", { ...base, lines: [{ id, qty: 3 }] });
+  await post("Sent", base);
+  await page.request.post("/api/v1/session", {
+    headers,
+    data: { role: "Supplier" },
+  });
+  await page.goto("/dashboard");
+  await expect(page.locator(".who")).toContainText("Supplier");
+  await expect(page.locator(".bell")).toBeVisible();
+  await expect(page.locator(".bell i")).toHaveCount(0);
+  await post("Note added", base, { details: "Can you deliver by Friday?" });
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange")),
+  );
+  await expect(page.locator(".d-toast")).toContainText("deliver by Friday");
+  await expect(page.locator(".bell")).toHaveAttribute(
+    "aria-label",
+    /1 New message/,
+  );
+  await expect(page.locator(".bell i")).toHaveCount(1);
+  await page.locator(".bell").click();
+  await expect(page.locator(".messageAlerts")).toContainText(
+    "Can you deliver by Friday?",
+  );
+  await page.locator(".messageAlerts .quickRow").first().click();
+  await expect(page.locator("dialog")).toContainText(
+    "Can you deliver by Friday?",
+  );
+  await page.locator("dialog").getByLabel("Close").click();
+  await expect(page.locator(".messageAlerts")).toContainText("No new messages");
+  await expect(page.locator(".bell i")).toHaveCount(0);
+});
+test("A store keeper receives new items without a purchase order", async ({
+  page,
+}) => {
+  const headers = {
+    Origin: new URL(process.env.BASE_URL || "http://127.0.0.1:3097").origin,
+    "X-Pharmacy": "1",
+  };
+  await page.request.post("/api/v1/session", {
+    headers,
+    data: { role: "Store keeper" },
+  });
+  await page.goto("/dashboard");
+  await expect(page.locator(".who")).toContainText("Store keeper");
+  await nav(page, "Receiving");
+  await button(page, "Receive without order").click();
+  const dialog = page.locator("dialog");
+  await dialog.getByLabel("Receipt or invoice number").fill("CASH-0042");
+  const product = await dialog
+    .getByLabel("Product")
+    .locator("option:checked")
+    .textContent();
+  await dialog.getByLabel("Quantity").fill("4");
+  await dialog.getByLabel("Unit cost (ETB)").fill("12.5");
+  await dialog.getByLabel("Expiry").fill("2031-06-30");
+  await dialog.getByLabel("Shelf").fill("Z9");
+  await button(page, "Add item").click();
+  await expect(dialog.locator(".orderLine")).toContainText(product!);
+  await dialog.getByRole("button", { name: /^Receive goods/ }).click();
+  await expect(page.locator("dialog")).toHaveCount(0);
+  const s = (await (await page.request.get("/api/v1/workspace")).json()) as {
+    products: { name: string; cost: number }[];
+    stock: { key: string; id: number; qty: number; shelf: string }[];
+    movements: { key: string; action: string; ref: string }[];
+  };
+  const id = s.products.findIndex((p) => p.name === product);
+  expect(s.products[id].cost).toBe(1250);
+  const batch = s.stock.find((b) => b.key.startsWith("DR-") && b.id === id)!;
+  expect(batch).toMatchObject({ qty: 4, shelf: "Z9" });
+  expect(s.movements.find((m) => m.key === batch.key)).toMatchObject({
+    action: "Direct receipt",
+    ref: "CASH-0042",
+  });
+});

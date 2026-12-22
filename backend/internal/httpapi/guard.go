@@ -158,7 +158,7 @@ func decode(r *http.Request, dst any) error {
 			return service.Invalid
 		}
 		resource := r.PathValue("resource")
-		permitted := map[string]string{"products": "products stock index", "orders": "orders details", "receiving": "orders stock", "sales": "sale", "staff": "staff", "settings": "rules", "suppliers": "vendor", "customers": "customer", "collections": "payment", "prescriptions": "rx", "alerts": "read", "requests": "ticket", "drawer": "amount"}
+		permitted := map[string]string{"products": "products stock index", "orders": "orders details", "receiving": "orders stock details", "sales": "sale", "staff": "staff", "settings": "rules", "suppliers": "vendor", "customers": "customer", "collections": "payment", "prescriptions": "rx", "alerts": "read", "requests": "ticket", "drawer": "amount"}
 		for key := range fields {
 			if !strings.Contains(" actorID revision branch key action "+permitted[resource]+" ", " "+key+" ") || strings.Contains(key, " ") {
 				return service.Invalid

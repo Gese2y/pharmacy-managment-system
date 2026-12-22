@@ -6,6 +6,7 @@ const plain = (b?: Batch) => {
   const { onHand, lead, ...batch } = b;
   return batch;
 };
+const receiving = ["Goods received", "Direct receipt"];
 // Accept the existing forms' immutable patches, sending only the intended changes.
 export function submit(
   sample: Example,
@@ -64,9 +65,9 @@ export function submit(
     );
     return send("products", { index, products, stock });
   }
-  if (v.orders)
-    return send(action === "Goods received" ? "receiving" : "orders", {
-      orders: v.orders
+  if (v.orders || action === "Direct receipt")
+    return send(receiving.includes(action) ? "receiving" : "orders", {
+      orders: (v.orders ?? [])
         .filter((x) => !sample.orders.includes(x))
         .map(({ branch, notes, ...order }) => order),
       stock: v.stock?.filter((x) => !sample.stock.includes(x)).map(plain),

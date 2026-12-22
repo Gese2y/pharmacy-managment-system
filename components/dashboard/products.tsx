@@ -710,3 +710,178 @@ export function PurchaseForm({ code }: { code?: string }) {
     </>
   );
 }
+// Stock bought without a purchase order, such as a local cash purchase or a
+// donation. Any active product can be received, including one new to the branch.
+export function DirectReceipt() {
+  const { sample, t, stock, goods, record, go, today } = useDash();
+  const [vendor, select] = useState(
+    sample.suppliers.find((v) => v.active)?.name || "",
+  );
+  const [reference, refer] = useState("");
+  const [lines, set] = useState<Batch[]>([]);
+  const [shelf, place] = useState("");
+  const [id, pick] = useState(-1);
+  const branch = (
+    sample.actor.Branch === -1 ? 0 : sample.actor.Branch
+  ) as Branch;
+  const options = sample.products
+    .map((_, i) => i)
+    .filter((i) => goods(i).active && !lines.some((l) => l.id === i));
+  if (!vendor || (!options.length && !lines.length))
+    return <p>{t("No matching records")}</p>;
+  const chosen = options.includes(id) ? id : options[0];
+  const known = stock.find((b) => b.id === chosen && b.branch === branch);
+  const total = lines.reduce((n, l) => n + l.qty * (l.cost ?? 0), 0);
+  return (
+    <>
+      <div className="d-form">
+        <label>
+          {t("Supplier")}
+          <select value={vendor} onChange={(e) => select(e.target.value)}>
+            {sample.suppliers
+              .filter((v) => v.active)
+              .map((v) => (
+                <option key={v.name}>{v.name}</option>
+              ))}
+          </select>
+        </label>
+        <label>
+          {t("Receipt or invoice number")}
+          <input
+            required
+            maxLength={60}
+            value={reference}
+            onChange={(e) => refer(e.target.value)}
+          />
+        </label>
+      </div>
+      {!!options.length && (
+        <form
+          className="d-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const data = new FormData(e.currentTarget);
+            const days =
+              (Date.parse(String(data.get("expiry"))) - Date.parse(today)) /
+              86400000;
+            set([
+              ...lines,
+              {
+                key: "DR-" + crypto.randomUUID(),
+                id: chosen,
+                branch,
+                qty: Number(data.get("qty")),
+                cost: Math.round(Number(data.get("cost")) * 100),
+                days,
+                min: known?.min ?? 0,
+                shelf: shelf.trim() || known?.shelf || "",
+                vendor,
+              },
+            ]);
+            place("");
+            e.currentTarget.reset();
+          }}
+        >
+          <label>
+            {t("Product")}
+            <select
+              value={chosen}
+              onChange={(e) => pick(Number(e.target.value))}
+            >
+              {options.map((i) => (
+                <option key={i} value={i}>
+                  {goods(i).name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("Quantity")}
+            <input
+              type="number"
+              required
+              defaultValue={1}
+              name="qty"
+              min={1}
+              max={99999}
+            />
+          </label>
+          <label>
+            {t("Unit cost (ETB)")}
+            <input
+              key={chosen}
+              type="number"
+              required
+              name="cost"
+              min={0.01}
+              max={1000000}
+              step={0.01}
+              defaultValue={(goods(chosen).cost / 100).toFixed(2)}
+            />
+          </label>
+          <label>
+            {t("Expiry")}
+            <input
+              type="date"
+              required
+              name="expiry"
+              min={new Date(Date.parse(today) + 86400000)
+                .toISOString()
+                .slice(0, 10)}
+            />
+          </label>
+          <label>
+            {t("Shelf")}
+            <input
+              required={!known}
+              maxLength={40}
+              placeholder={known?.shelf}
+              value={shelf}
+              onChange={(e) => place(e.target.value)}
+            />
+          </label>
+          <button className="d-btn">
+            <Plus size={15} />
+            {t("Add item")}
+          </button>
+        </form>
+      )}
+      <div>
+        {lines.map((l) => (
+          <div className="quickRow orderLine" key={l.key}>
+            <span>
+              {goods(l.id).name}
+              <small>
+                {l.qty} × {format(l.cost ?? 0, true)} ETB ={" "}
+                {format(l.qty * (l.cost ?? 0), true)} ETB · {l.shelf}
+              </small>
+            </span>
+            <button
+              type="button"
+              className="textLink"
+              onClick={() => set(lines.filter((v) => v.key !== l.key))}
+            >
+              {t("Remove")}
+            </button>
+          </div>
+        ))}
+      </div>
+      <button
+        className="d-btn primary"
+        disabled={!lines.length || !reference.trim()}
+        onClick={() => {
+          record(
+            { stock: [...lines, ...sample.stock] },
+            "Direct receipt",
+            lines.map((l) => l.key).join(", "),
+            branch,
+            reference.trim(),
+          );
+          go("Inventory");
+        }}
+      >
+        {t("Receive goods")} · {format(total, true)} ETB
+      </button>
+    </>
+  );
+}

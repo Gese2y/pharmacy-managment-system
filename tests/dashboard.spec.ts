@@ -120,13 +120,18 @@ test("Store keeper drafts POs by supplier, sends one and receives stock", async 
   );
   await page.locator("tbody tr").first().click();
   await page.getByRole("button", { name: "Send order" }).click();
-  // Unconfirmed orders cannot be received, and Inventory only links to Receiving.
+  // Unconfirmed orders cannot be received, and Inventory links to orders ready to receive.
   await expect(page.locator(".poHead .status")).toHaveText("Sent");
   await expect(page.locator(".poSide")).not.toContainText("Receive goods");
   await nav(page, "Inventory");
   await page.getByText("Receive goods", { exact: true }).click();
   await expect(page.locator(".d-modal[open]")).toHaveCount(0);
   await expect(page.locator(".dataPanel h2")).toContainText("Purchase orders");
+  await expect(page.locator(".poCard.c-Confirmed")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator(".rail nav")).not.toContainText("Receiving");
   await role(page, "Supplier");
   await expect(page.locator(".pending").first()).toContainText("Abay Medical");
   await expect(page.locator(".pending").first()).not.toContainText(

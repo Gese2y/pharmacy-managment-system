@@ -320,7 +320,7 @@ test("A manual order moves through supplier confirmation, tracking and receiving
   await button(page, "Confirm order").click();
   await expect(page.locator(".poHead .status")).toHaveText("Confirmed");
   await role(page, "Store keeper");
-  await nav(page, "Receiving");
+  await nav(page, "Purchasing");
   await page.locator("tbody tr").first().click();
   await expect(page.locator(".poSide")).toContainText("INV-DEMO");
   await expect(page.locator(".poTable")).toContainText("12.34");
@@ -518,7 +518,7 @@ test("A store keeper receives new items without a purchase order", async ({
   });
   await page.goto("/dashboard");
   await expect(page.locator(".who")).toContainText("Store keeper");
-  await nav(page, "Receiving");
+  await nav(page, "Purchasing");
   await button(page, "Receive without order").click();
   await expect(page.locator("h1")).toHaveText("Receive without order");
   const receive = page

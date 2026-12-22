@@ -360,7 +360,7 @@ export function Work() {
           </button>
         ) : store ? (
           <>
-            {action("Receive goods", () => go("Receiving"))}
+            {action("Receive goods", () => go("Purchasing", "Confirmed"))}
             {action("Reorder", () => go("Reorder"))}
           </>
         ) : (
@@ -421,7 +421,6 @@ export function Work() {
       );
     }
     case "Purchasing":
-    case "Receiving":
       return <PurchasingList />;
     case "Purchase order":
       return <OrderPage code={key || ""} />;

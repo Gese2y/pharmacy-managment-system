@@ -28,7 +28,6 @@ import {
   ClipboardCheck,
   Boxes,
   ContactRound,
-  PackageOpen,
   History,
   ScanLine,
   CornerUpLeft,
@@ -74,7 +73,6 @@ const icons: Record<string, LucideIcon> = {
   Returns: CornerUpLeft,
   "Stock counts": ClipboardList,
   Transfers: ArrowLeftRight,
-  Receiving: PackageOpen,
 };
 function Logo() {
   return (
@@ -95,6 +93,7 @@ export function Nav() {
     pending,
     unread,
     supplier,
+    store,
     admin,
     p,
     sample,
@@ -114,7 +113,7 @@ export function Nav() {
                 : 0;
         return (
           <div key={name}>
-            {(i === 0 || (!supplier && !admin && i === 4)) && (
+            {(i === 0 || (!supplier && !admin && i === (store ? 3 : 4))) && (
               <p>{t(i === 0 ? "Workspace" : "Management")}</p>
             )}
             <button
@@ -473,16 +472,15 @@ export function Workspace({ design }: { design: 1 | 2 }) {
                   "Settings",
                   "Backups",
                 ].includes(screen.name) && <BranchFilter />}
-                {["Purchasing", "Receiving"].includes(screen.name) &&
-                  (store || supplier) && (
-                    <button className="d-btn" onClick={() => go("Messages")}>
-                      <MessageSquare size={16} />
-                      {t("Messages")}
-                      {messages.length > 0 && (
-                        <b className="count">{messages.length}</b>
-                      )}
-                    </button>
-                  )}
+                {screen.name === "Purchasing" && (store || supplier) && (
+                  <button className="d-btn" onClick={() => go("Messages")}>
+                    <MessageSquare size={16} />
+                    {t("Messages")}
+                    {messages.length > 0 && (
+                      <b className="count">{messages.length}</b>
+                    )}
+                  </button>
+                )}
                 {home && manager && (
                   <button
                     className="d-btn primary"
@@ -495,20 +493,10 @@ export function Workspace({ design }: { design: 1 | 2 }) {
                 {home && (counter || store || supplier) && (
                   <button
                     className="d-btn primary"
-                    onClick={() =>
-                      go(
-                        counter
-                          ? "Point of sale"
-                          : store
-                            ? "Receiving"
-                            : "Purchasing",
-                      )
-                    }
+                    onClick={() => go(counter ? "Point of sale" : "Purchasing")}
                   >
                     <ArrowUpRight size={16} />
-                    {t(
-                      counter ? "New sale" : store ? "Receiving" : "Purchasing",
-                    )}
+                    {t(counter ? "New sale" : "Purchasing")}
                   </button>
                 )}
               </div>

@@ -387,7 +387,6 @@ export const accessible: Record<Role, string[]> = {
     "Overview",
     "Inventory",
     "Purchasing",
-    "Receiving",
     "Suppliers",
     "Products",
     "Stock counts",

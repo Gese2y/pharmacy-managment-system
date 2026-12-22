@@ -13,14 +13,17 @@ import { PrescriptionPanel, PrescriptionList } from "./counter";
 import { Nav } from "./workspace";
 import { DataTable } from "./table";
 import { Reports } from "./reports";
-import { Details, NewRequest, Reorder, StockEntry } from "./details";
+import { Details, NewRequest, StockEntry } from "./details";
+import { ProductForm, Products, ImportProducts } from "./products";
 import {
-  ProductForm,
-  Products,
-  ImportProducts,
-  PurchaseForm,
-  DirectReceipt,
-} from "./products";
+  PurchasingList,
+  OrderPage,
+  OrderForm,
+  MessagesPage,
+  DirectReceiptPage,
+  ReceiveOrderPage,
+  ReorderPage,
+} from "./purchasing";
 import { Team, StaffForm, Backups, Rules } from "./admin";
 import {
   Clients,
@@ -130,7 +133,7 @@ function Finder() {
     ...(nav.includes("Purchasing")
       ? orders.map((o) => ({
           label: o.key + " · " + o.vendor,
-          run: () => open("Purchase order", o.key),
+          run: () => go("Purchase order", o.key),
         }))
       : []),
     ...(nav.includes("Requests")
@@ -187,10 +190,6 @@ function Content({ name, id }: { name: string; id: string }) {
     case "New product":
     case "Edit product":
       return <ProductForm id={id} />;
-    case "New order":
-      return <PurchaseForm />;
-    case "Edit order":
-      return <PurchaseForm code={id} />;
     case "Import products":
       return <ImportProducts />;
     case "New customer":
@@ -230,13 +229,8 @@ function Content({ name, id }: { name: string; id: string }) {
       return <Reports exporting />;
     case "New request":
       return <NewRequest code={id} />;
-    case "Reorder":
-      return <Reorder />;
-    case "Receive without order":
-      return <DirectReceipt />;
     case "Record count":
-    case "Receive goods":
-      return <StockEntry counting={name === "Record count"} code={id} />;
+      return <StockEntry code={id} />;
     default:
       return <Details name={name} id={id} />;
   }
@@ -367,7 +361,7 @@ export function Work() {
         ) : store ? (
           <>
             {action("Receive goods", () => go("Receiving"))}
-            {action("Reorder")}
+            {action("Reorder", () => go("Reorder"))}
           </>
         ) : (
           action("New request")
@@ -410,7 +404,7 @@ export function Work() {
               <button
                 key={m.id}
                 className="quickRow"
-                onClick={() => open("Purchase order", m.order)}
+                onClick={() => go("Purchase order", m.order)}
               >
                 <span>
                   <b>{m.by}</b> · {m.order}
@@ -428,27 +422,21 @@ export function Work() {
     }
     case "Purchasing":
     case "Receiving":
-      return data(
-        ["Order", "Supplier", "Branch", "Units", "Total (ETB)", "Status"],
-        orders.map((o) => [
-          o.key,
-          o.vendor,
-          branches[o.branch],
-          o.lines.reduce((a, b) => a + b.qty, 0),
-          format(orderValue(o), true),
-          o.status,
-        ]),
-        5,
-        (i) => open("Purchase order", orders[i].key),
-        store ? (
-          <>
-            {action("New order")}
-            {action("Reorder")}
-            {action("Receive without order")}
-          </>
-        ) : null,
-        "Purchase orders",
-      );
+      return <PurchasingList />;
+    case "Purchase order":
+      return <OrderPage code={key || ""} />;
+    case "New order":
+      return <OrderForm />;
+    case "Edit order":
+      return <OrderForm code={key} />;
+    case "Messages":
+      return <MessagesPage code={key} />;
+    case "Receive without order":
+      return <DirectReceiptPage />;
+    case "Receive goods":
+      return <ReceiveOrderPage code={key || ""} />;
+    case "Reorder":
+      return <ReorderPage />;
     case "Requests":
     case "Transfers": {
       const rows = tickets.filter(

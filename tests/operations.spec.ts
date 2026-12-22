@@ -544,9 +544,17 @@ test("Suppliers propose shortages for approval, chat on orders and deliveries ca
   const notes = (await order("Supplier")).notes!;
   // Each proposal also posted an automatic "Updated the order" message.
   const automatic = notes.filter((n) =>
-    n.body.startsWith("Updated the order:"),
+    /^(Updated the order:|Approved the changes|Rejected the changes)/.test(
+      n.body,
+    ),
   );
-  expect(automatic).toHaveLength(2);
+  // Two proposals, then the rejection and the approval.
+  expect(automatic.map((n) => n.body.split(":")[0])).toEqual([
+    "Updated the order",
+    "Rejected the changes",
+    "Updated the order",
+    "Approved the changes",
+  ]);
   expect(
     notes.filter((n) => !automatic.includes(n)).map((n) => n.body),
   ).toEqual(["Can you send the rest next week?", "Yes, on Monday."]);

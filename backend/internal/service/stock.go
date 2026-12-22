@@ -153,8 +153,11 @@ func purchase(t *Tx, a Actor, c Command) error {
 			if t.Int("SELECT COUNT(*) FROM order_lines WHERE po=?", o.Key) == 0 {
 				t.Exec("UPDATE orders SET status='Cancelled' WHERE code=?", o.Key)
 			}
+			// The decision is posted to the order chat so the supplier is notified.
+			t.Exec("INSERT INTO order_notes(po,author,body,staff) VALUES(?,?,'Approved the changes',?)", o.Key, a.Name, a.ID)
 		case keeper && old == "Sent" && pending > 0 && c.Action == "Changes rejected":
 			t.Exec("UPDATE order_lines SET proposed=NULL WHERE po=?", o.Key)
+			t.Exec("INSERT INTO order_notes(po,author,body,staff) VALUES(?,?,'Rejected the changes',?)", o.Key, a.Name, a.ID)
 		case keeper && old == "Partially received" && c.Action == "Remainder closed":
 			t.Exec("UPDATE orders SET status='Received' WHERE code=?", o.Key)
 		case keeper && old == "Draft" && c.Action == "Sent",

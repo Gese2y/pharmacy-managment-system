@@ -277,19 +277,32 @@ test("A manual order moves through supplier confirmation, tracking and receiving
   await role(page, "Store keeper");
   await nav(page, "Purchasing");
   await button(page, "New order").click();
+  await expect(page.locator("h1")).toHaveText("New order");
+  // Pick the supplier from the searchable list.
+  await page.locator(".vendorChosen").click();
+  await page.getByLabel("Type a supplier name").fill("Abay");
+  await page.getByRole("option", { name: /Abay Medical/ }).click();
+  await expect(page.locator(".vendorChosen")).toContainText("Abay Medical");
   await button(page, "Add item").click();
   await button(page, "Add item").click();
-  await page.getByText("Create draft ·").click();
-  await page.locator("tbody tr").first().click();
-  await button(page, "Edit order").click();
+  await button(page, "Create draft").click();
+  await expect(page.locator(".poHead .status")).toHaveText("Draft");
+  await page
+    .locator(".poSide")
+    .getByRole("button", { name: "Edit order" })
+    .click();
   await expect(page.locator(".orderLine")).toHaveCount(2);
-  await page.locator(".orderLine").first().getByText("Remove").click();
-  await page.locator(".orderLine input").fill("7");
-  await page.getByText("Save draft ·").click();
-  await page.locator("tbody tr").first().click();
-  await expect(page.locator("dialog")).toContainText("Draft");
-  await expect(page.locator("dialog")).toContainText("7 ×");
+  await page
+    .locator(".orderLine")
+    .first()
+    .getByLabel(/^Remove/)
+    .click();
+  await page.locator(".orderLine .qty input").fill("7");
+  await button(page, "Save changes").click();
+  await expect(page.locator(".poHead .status")).toHaveText("Draft");
+  await expect(page.locator(".poTable tbody td").nth(1)).toHaveText("7");
   await button(page, "Send order").click();
+  await expect(page.locator(".poHead .status")).toHaveText("Sent");
   await role(page, "Supplier");
   await nav(page, "Purchasing");
   await page.locator("tbody tr").first().click();
@@ -302,16 +315,25 @@ test("A manual order moves through supplier confirmation, tracking and receiving
     .first()
     .fill("12.34");
   await button(page, "Save prices and delivery").click();
-  await page.locator("tbody tr").first().click();
+  // The price change notifies the store keeper in the order chat.
+  await expect(page.locator(".thread .event")).toContainText("12.34");
   await button(page, "Confirm order").click();
+  await expect(page.locator(".poHead .status")).toHaveText("Confirmed");
   await role(page, "Store keeper");
   await nav(page, "Receiving");
   await page.locator("tbody tr").first().click();
-  await expect(page.locator("dialog")).toContainText("INV-DEMO");
-  await expect(page.locator("dialog")).toContainText("12.34");
-  await page.locator("dialog").getByText("Receive goods").click();
-  await page.getByLabel("Expiry", { exact: true }).fill("2030-12-31");
-  await page.locator("dialog .primary").click();
+  await expect(page.locator(".poSide")).toContainText("INV-DEMO");
+  await expect(page.locator(".poTable")).toContainText("12.34");
+  await page
+    .locator(".poSide")
+    .getByRole("button", { name: "Receive goods" })
+    .click();
+  await expect(page.locator("h1")).toContainText("Receive PO-");
+  await page.getByLabel(/^Expiry · /).fill("2030-12-31");
+  await page
+    .locator(".poSide")
+    .getByRole("button", { name: "Receive goods" })
+    .click();
   await expect(page.locator("tbody tr").first()).toContainText("GR-");
 });
 
@@ -385,8 +407,30 @@ test("A supplier message notifies the store keeper and clears once the order is 
   await page.locator(".bell").click();
   await expect(page.locator(".messageAlerts")).toContainText("Only 2 left.");
   await page.locator(".messageAlerts .quickRow").first().click();
-  await expect(page.locator("dialog")).toContainText("Only 2 left.");
-  await page.locator("dialog").getByLabel("Close").click();
+  // The order page shows the message after a "New" line and marks it read.
+  await expect(page.locator(".poHead .chip.unread")).toContainText(
+    "1 new message",
+  );
+  await expect(page.locator(".thread .newLine + .bubble")).toContainText(
+    "Only 2 left.",
+  );
+  await expect(page.locator(".bell")).not.toHaveAttribute(
+    "aria-label",
+    /message/,
+  );
+  // Reply from the messages page.
+  await nav(page, "Purchasing");
+  await button(page, "Messages").click();
+  await expect(page.locator(".conversation").first()).toContainText(
+    "Only 2 left.",
+  );
+  await page.getByLabel("Message", { exact: true }).fill("Thanks, send 2.");
+  await button(page, "Send").click();
+  await expect(page.locator(".bubble.mine")).toContainText("Thanks, send 2.");
+  await expect(page.locator(".conversation").first()).toContainText(
+    "You: Thanks, send 2.",
+  );
+  await page.locator(".bell").click();
   await expect(page.locator(".messageAlerts")).toHaveCount(0);
   await expect(page.locator(".bell")).not.toHaveAttribute(
     "aria-label",
@@ -454,10 +498,10 @@ test("A store keeper message notifies the supplier through their own bell and al
     "Can you deliver by Friday?",
   );
   await page.locator(".messageAlerts .quickRow").first().click();
-  await expect(page.locator("dialog")).toContainText(
+  await expect(page.locator(".thread")).toContainText(
     "Can you deliver by Friday?",
   );
-  await page.locator("dialog").getByLabel("Close").click();
+  await page.locator(".bell").click();
   await expect(page.locator(".messageAlerts")).toContainText("No new messages");
   await expect(page.locator(".bell i")).toHaveCount(0);
 });
@@ -476,20 +520,25 @@ test("A store keeper receives new items without a purchase order", async ({
   await expect(page.locator(".who")).toContainText("Store keeper");
   await nav(page, "Receiving");
   await button(page, "Receive without order").click();
-  const dialog = page.locator("dialog");
-  await dialog.getByLabel("Receipt or invoice number").fill("CASH-0042");
-  const product = await dialog
-    .getByLabel("Product")
+  await expect(page.locator("h1")).toHaveText("Receive without order");
+  const receive = page
+    .locator(".poSide")
+    .getByRole("button", { name: "Receive goods" });
+  // Nothing is received until the checklist is complete.
+  await expect(receive).toBeDisabled();
+  await page.getByLabel("Receipt or invoice number").fill("CASH-0042");
+  const product = await page
+    .getByLabel("Product 1")
     .locator("option:checked")
     .textContent();
-  await dialog.getByLabel("Quantity").fill("4");
-  await dialog.getByLabel("Unit cost (ETB)").fill("12.5");
-  await dialog.getByLabel("Expiry").fill("2031-06-30");
-  await dialog.getByLabel("Shelf").fill("Z9");
-  await button(page, "Add item").click();
-  await expect(dialog.locator(".orderLine")).toContainText(product!);
-  await dialog.getByRole("button", { name: /^Receive goods/ }).click();
-  await expect(page.locator("dialog")).toHaveCount(0);
+  await page.getByLabel("Quantity · " + product).fill("4");
+  await page.getByLabel("Unit cost (ETB) · " + product).fill("12.5");
+  await expect(receive).toBeDisabled();
+  await page.getByLabel("Expiry · " + product).fill("2031-06-30");
+  await page.getByLabel("Shelf · " + product).fill("Z9");
+  await expect(page.locator(".poTotal")).toContainText("50.00");
+  await receive.click();
+  await expect(page.locator("h1")).toHaveText("Inventory");
   const s = (await (await page.request.get("/api/v1/workspace")).json()) as {
     products: { name: string; cost: number }[];
     stock: { key: string; id: number; qty: number; shelf: string }[];

@@ -111,15 +111,18 @@ test("Store keeper drafts POs by supplier, sends one and receives stock", async 
   await page.goto("/dashboard");
   await role(page, "Store keeper");
   await nav(page, "Purchasing");
-  await page.getByText("Reorder", { exact: true }).click();
-  await page.getByText("Create draft orders").click();
-  await expect(page.locator(".filters select")).toHaveValue("Draft");
+  await page.getByRole("button", { name: "Reorder", exact: true }).click();
+  await expect(page.locator("h1")).toHaveText("Reorder");
+  await page.getByRole("button", { name: /^Create \d+ drafts?$/ }).click();
+  await expect(page.locator(".poCard.c-Draft")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.locator("tbody tr").first().click();
-  await page.getByText("Send order").click();
+  await page.getByRole("button", { name: "Send order" }).click();
   // Unconfirmed orders cannot be received, and Inventory only links to Receiving.
-  await page.locator("tbody tr").first().click();
-  await expect(page.locator("dialog")).not.toContainText("Receive goods");
-  await page.locator("dialog").getByLabel("Close").click();
+  await expect(page.locator(".poHead .status")).toHaveText("Sent");
+  await expect(page.locator(".poSide")).not.toContainText("Receive goods");
   await nav(page, "Inventory");
   await page.getByText("Receive goods", { exact: true }).click();
   await expect(page.locator(".d-modal[open]")).toHaveCount(0);
@@ -134,7 +137,9 @@ test("Store keeper drafts POs by supplier, sends one and receives stock", async 
     .filter({ hasText: "Sent" })
     .first()
     .click();
-  await page.getByText("Confirm order").click();
+  await page.getByRole("button", { name: "Confirm order" }).click();
+  await expect(page.locator(".poHead .status")).toHaveText("Confirmed");
+  await nav(page, "Overview");
   await expect(page.locator(".pending").first()).toContainText("Confirmed");
 });
 test("Cashier demo handles OTC, payment reference, receipt and cash shift", async ({

@@ -84,6 +84,7 @@ export function DataTable({
   initial,
   onSelect,
   actions,
+  badge,
 }: {
   grid: Grid;
   title: string;
@@ -91,6 +92,8 @@ export function DataTable({
   initial?: string;
   onSelect?: (index: number) => void;
   actions?: React.ReactNode;
+  // Extra markup after the first cell, such as an unread count.
+  badge?: (index: number) => React.ReactNode;
 }) {
   const { t, today, p, branch, toast, catalog } = useDash();
   const [query, search] = useState("");
@@ -254,6 +257,11 @@ export function DataTable({
                           }
                         >
                           {t(String(v))}
+                        </span>
+                      ) : i === 0 && badge ? (
+                        <span className="itemName">
+                          {t(String(v))}
+                          {badge(row.original.i)}
                         </span>
                       ) : (
                         t(String(v))

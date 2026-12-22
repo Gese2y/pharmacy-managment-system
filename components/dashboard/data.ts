@@ -239,7 +239,14 @@ export type Order = {
   status: string;
   eta?: string;
   invoice?: string;
-  notes?: { by: string; body: string; at: string }[];
+  // id and staff are the note's id and its author's staff id (null for old notes).
+  notes?: {
+    id?: number;
+    staff?: number | null;
+    by: string;
+    body: string;
+    at: string;
+  }[];
 };
 export type Message = {
   id: number;

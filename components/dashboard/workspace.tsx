@@ -37,6 +37,7 @@ import {
   BookOpen,
   Check,
   ArrowUpRight,
+  MessageSquare,
   type LucideIcon,
 } from "lucide-react";
 import { Mark } from "../base";
@@ -47,6 +48,7 @@ import { branches, dayLabel, roles } from "./data";
 import { Counter } from "./counter";
 import { Home } from "./home";
 import { Work, Overlay } from "./work";
+import { purchasingPages } from "./purchasing";
 const icons: Record<string, LucideIcon> = {
   Overview: LayoutDashboard,
   "Landing page": Globe2,
@@ -130,7 +132,7 @@ export function Nav() {
     </nav>
   );
 }
-function BranchFilter() {
+export function BranchFilter() {
   const { loaded, p, t, prefs, branch, manager, admin, supplier } = useDash();
   return supplier ? null : (
     <label className="d-btn scope">
@@ -375,6 +377,7 @@ export function Workspace({ design }: { design: 1 | 2 }) {
     store,
     supplier,
     admin,
+    messages,
   } = useDash();
   const home = screen.name === "Overview";
   const pharmacist = p.role === "Pharmacist";
@@ -434,7 +437,7 @@ export function Workspace({ design }: { design: 1 | 2 }) {
       <div className="desk">
         <Head second={second} />
         <main id="workspace">
-          {!(home && pharmacist) && (
+          {!(home && pharmacist) && !purchasingPages.includes(screen.name) && (
             <div className="workTitle">
               <div>
                 {home ? (
@@ -470,6 +473,16 @@ export function Workspace({ design }: { design: 1 | 2 }) {
                   "Settings",
                   "Backups",
                 ].includes(screen.name) && <BranchFilter />}
+                {["Purchasing", "Receiving"].includes(screen.name) &&
+                  (store || supplier) && (
+                    <button className="d-btn" onClick={() => go("Messages")}>
+                      <MessageSquare size={16} />
+                      {t("Messages")}
+                      {messages.length > 0 && (
+                        <b className="count">{messages.length}</b>
+                      )}
+                    </button>
+                  )}
                 {home && manager && (
                   <button
                     className="d-btn primary"

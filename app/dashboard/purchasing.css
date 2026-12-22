@@ -1,0 +1,973 @@
+/* Purchasing pages: order list, order detail, order forms, messages, receiving and reorder. */
+.dash .st-Draft,
+.dash .st-Cancelled {
+  background: #eef1f6;
+  color: #4a5872;
+}
+.dash :is(.st-Confirmed, .st-Intransit, .st-Partiallyreceived) {
+  background: #fff1d4;
+  color: #895010;
+}
+.dash .initials {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--ice);
+  color: var(--blue);
+  font-weight: 650;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 20px;
+  padding: 4px 11px;
+  font: 600 12px var(--ui);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.chip.review {
+  background: #fff1d4;
+  color: #895010;
+}
+.chip.unread {
+  background: var(--blue);
+  color: #fff;
+}
+.d-btn .count {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 12px;
+}
+
+/* Page header */
+.poHead {
+  align-items: flex-start;
+}
+.poHead .backHome {
+  margin-bottom: 10px;
+}
+.poHead h1 {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.poHead .chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.poHead .chips .status,
+.poHead .chips .chip {
+  font-size: 14px;
+  padding: 6px 14px;
+}
+.poSub {
+  color: var(--sub);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.tile .poSub {
+  margin: -4px 0 16px;
+}
+
+/* Layout */
+.poGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.42fr);
+  gap: var(--gap);
+  align-items: start;
+}
+.poMain,
+.poSide {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
+.poSide {
+  position: sticky;
+  top: var(--gap);
+}
+.poGrid .tile > h2,
+.poGrid .tile > .tileTitle {
+  margin-bottom: 18px;
+}
+.poSide .tile,
+aside.tile.poSide {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.poSide .d-btn {
+  min-height: 48px;
+  font-size: 14px;
+}
+.poFacts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  font-size: 14px;
+}
+.poFacts dt {
+  color: var(--sub);
+}
+.poFacts dd {
+  font-weight: 620;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.poTotal {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 4px;
+}
+.poTotal small {
+  color: var(--sub);
+  font-size: 14px;
+}
+.poTotal strong {
+  display: block;
+  font: 650 clamp(30px, 2.4vw, 42px) var(--sans);
+  letter-spacing: -0.04em;
+}
+.poTotal strong span {
+  font-size: 14px;
+  letter-spacing: 0;
+  margin-left: 4px;
+}
+.poNote {
+  background: #f0f5ff;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.poNote p {
+  color: var(--sub);
+  margin-top: 4px;
+}
+.poDone {
+  background: #dcf8ed;
+  color: #116956;
+  border-radius: 14px;
+  padding: 14px 18px;
+  font-weight: 600;
+}
+
+/* Status cards */
+.poCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+.dash .poCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 18px 20px;
+}
+.dash .poCard[aria-pressed="true"] {
+  border: 2px solid var(--blue);
+  padding: 17px 19px;
+}
+.poCard:hover {
+  border-color: #94afe8;
+}
+.poCard .sq {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  color: #5a6a88;
+}
+.poCard.c-All .sq {
+  background: var(--blue);
+  color: #fff;
+}
+.poCard.c-Sent .sq {
+  background: var(--ice);
+  color: var(--blue);
+}
+.poCard.c-Confirmed .sq {
+  background: #fff1d4;
+  color: #b0700f;
+}
+.poCard.c-Received .sq {
+  background: #dcf8ed;
+  color: #0f8a68;
+}
+.poCard b {
+  font: 650 26px var(--sans);
+  letter-spacing: -0.03em;
+}
+.poCard small {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+}
+.poArrow {
+  position: absolute;
+  left: calc(var(--gap) / -2 - 11px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ice);
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+.dataPanel .itemName .chip {
+  font-size: 11px;
+  padding: 3px 9px;
+}
+
+/* Stepper */
+.dash .stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: var(--gap);
+  list-style: none;
+}
+.stepper li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+.stepper li + li::before {
+  content: "";
+  position: absolute;
+  top: 27px;
+  right: calc(50% + 32px);
+  left: calc(-50% + 32px);
+  height: 2px;
+  background: #c9d6ec;
+}
+.stepper li:is(.done, .now)::before {
+  background: var(--blue);
+}
+.stepper li > span {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid #c9d6ec;
+  background: #fff;
+  color: #5a6a88;
+  margin-bottom: 10px;
+}
+.stepper .done > span {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+.stepper .now > span {
+  border-color: var(--blue);
+  color: var(--blue);
+  box-shadow: 0 0 0 6px var(--ice);
+}
+.stepper small {
+  color: var(--sub);
+}
+
+/* Tables */
+.poTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.poTable th {
+  background: #f4f8ff;
+  color: #465c81;
+  font-size: 13px;
+  font-weight: 560;
+  text-align: left;
+  padding: 12px 14px;
+}
+.poTable td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #edf0f6;
+}
+.poTable :is(th, td):not(:first-child) {
+  text-align: right;
+}
+.poEdit :is(th, td):not(:first-child) {
+  text-align: left;
+}
+.poTable td:last-child b {
+  font-weight: 650;
+}
+.poTable td s {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+}
+.poTable .itemName {
+  font-weight: 600;
+  gap: 16px;
+}
+.poTable .itemName small {
+  display: block;
+  color: var(--sub);
+  font-weight: 500;
+}
+.poTable .pack {
+  width: 56px;
+  height: 56px;
+  padding: 8px;
+  border-radius: 14px;
+}
+.poTable :is(select, input) {
+  background: #fafbff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  height: 48px;
+  padding: 0 14px;
+  color: #203a63;
+  font-size: 14px;
+  min-width: 0;
+}
+.poTable select {
+  min-width: 220px;
+}
+.poTable input {
+  width: 120px;
+}
+.poTable input.small {
+  width: 96px;
+}
+.poTable input[type="date"] {
+  width: 170px;
+}
+.poTable input::placeholder {
+  color: #9aa5ba;
+}
+.offer {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.offer b {
+  background: #eef1f6;
+  border-radius: 10px;
+  padding: 5px 12px;
+  font-size: 16px;
+}
+.offer small {
+  color: var(--sub);
+}
+.offer.changed b {
+  background: #fff1d4;
+  color: #895010;
+}
+.offer.changed small {
+  color: #895010;
+}
+.qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  height: 48px;
+  background: #fff;
+}
+.qty button {
+  width: 40px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--blue);
+}
+.dash .qty input {
+  width: 56px;
+  height: 100%;
+  border: 0;
+  background: none;
+  text-align: center;
+  padding: 0;
+  font-weight: 620;
+  -moz-appearance: textfield;
+}
+.qty input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+.addItem {
+  margin-top: 20px;
+  color: var(--blue);
+}
+.poField {
+  display: grid;
+  gap: 8px;
+  max-width: 470px;
+  font-weight: 600;
+}
+
+/* Supplier picker */
+.vendorPick {
+  position: relative;
+  max-width: 640px;
+}
+.vendorChosen {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 22px 14px 16px;
+  border: 1px solid #c9d6ec;
+  border-radius: 16px;
+  font-size: 17px;
+  text-align: left;
+}
+.vendorChosen:hover {
+  border-color: #94afe8;
+}
+.vendorChosen b {
+  flex: 1;
+  font-weight: 620;
+}
+.pickList {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  background: #fff;
+  border: 1px solid #c9d6ec;
+  border-radius: 16px;
+  box-shadow: 0 20px 50px #1f3a7026;
+  overflow: hidden;
+}
+.pickSearch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px;
+  height: 58px;
+  color: var(--sub);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.pickList .pickSearch {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  height: 66px;
+}
+.pickSearch input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  outline: 0;
+  font-size: 15px;
+  color: var(--navy);
+}
+.pickSearch:focus-within {
+  border-color: var(--blue);
+}
+.pickList [role="listbox"] {
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 8px 10px 12px;
+}
+.pickList small {
+  display: block;
+  color: var(--sub);
+  padding: 12px 12px 6px;
+}
+.pickList [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 15px;
+  text-align: left;
+}
+.pickList [role="option"] svg {
+  margin-left: auto;
+  color: var(--blue);
+}
+.pickList [role="option"]:hover,
+.pickList [aria-selected="true"] {
+  background: #eef4ff;
+}
+.pickList .initials {
+  width: 40px;
+  height: 40px;
+}
+
+/* Chat */
+.thread {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+.newLine {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--blue);
+  font-weight: 600;
+}
+.newLine::before,
+.newLine::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #c9d6ec;
+}
+.event {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.event .sq {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #fff1d4;
+  color: #b0700f;
+}
+.event b {
+  font-weight: 620;
+}
+.event small,
+.bubble small {
+  display: block;
+  color: var(--sub);
+  font-size: 13px;
+}
+.bubble {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  max-width: 82%;
+}
+.bubble small b {
+  color: var(--navy);
+}
+.bubble p {
+  background: #f0f4fb;
+  border-radius: 14px;
+  padding: 14px 20px;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  width: fit-content;
+}
+.bubble.mine {
+  margin-left: auto;
+  text-align: right;
+}
+.bubble.mine p {
+  background: var(--blue);
+  color: #fff;
+  margin-left: auto;
+  text-align: left;
+}
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #c9d6ec;
+  border-radius: 40px;
+  padding: 6px 6px 6px 26px;
+}
+.composer:focus-within {
+  border-color: var(--blue);
+}
+.composer input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  outline: 0;
+  font-size: 15px;
+  color: var(--navy);
+}
+.composer .d-btn {
+  min-height: 52px;
+  padding: 0 30px;
+  font-size: 15px;
+}
+
+/* Messages page */
+.dash .inbox {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.45fr) minmax(0, 1fr);
+  padding: 0;
+  overflow: hidden;
+  min-height: 600px;
+}
+.inboxList {
+  border-right: 1px solid var(--border);
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.inboxList .pickSearch {
+  height: 54px;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #eef2f8;
+  border-radius: 14px;
+  padding: 4px;
+  margin: 12px 0;
+}
+.tabs button {
+  height: 46px;
+  border-radius: 11px;
+  font-weight: 600;
+  color: #4a5872;
+}
+.tabs [aria-selected="true"] {
+  background: #fff;
+  color: var(--blue);
+  box-shadow: 0 2px 6px #1f3a7018;
+}
+.conversation {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  text-align: left;
+  min-width: 0;
+}
+.conversation > span:last-child {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.conversation:hover,
+.conversation[aria-current="true"] {
+  background: #eef4ff;
+}
+.convTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.convTop b {
+  font-weight: 620;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.conversation small {
+  color: var(--sub);
+  white-space: nowrap;
+}
+.convText {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #3a4966;
+}
+.convText span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.convText.fresh span {
+  font-weight: 650;
+  color: var(--navy);
+}
+.convText i {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--blue);
+  color: #fff;
+  font: 600 12px var(--ui);
+  font-style: normal;
+}
+.inboxThread {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.threadHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 32px;
+  border-bottom: 1px solid var(--border);
+}
+.threadHead > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.threadHead b {
+  display: block;
+  font: 630 22px var(--sans);
+  letter-spacing: -0.03em;
+}
+.threadHead small {
+  color: var(--sub);
+  font-size: 14px;
+}
+.threadHead .initials {
+  width: 56px;
+  height: 56px;
+}
+.inboxThread .thread {
+  flex: 1;
+  align-content: end;
+  padding: 24px 32px 0;
+  margin: 0;
+}
+.inboxThread .composer {
+  margin: 22px 32px 32px;
+}
+
+/* Checklist and reorder */
+.checks {
+  list-style: none;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  display: grid;
+  gap: 12px;
+}
+.checks li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.checks span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff1d4;
+  color: #b0700f;
+  font-weight: 700;
+  font-size: 12px;
+}
+.checks .ok span {
+  background: #dcf8ed;
+  color: #0f8a68;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.legend i {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  margin-left: 10px;
+}
+.legend i.a,
+.needBar i.a {
+  background: var(--blue);
+}
+.legend i.o,
+.needBar i.o {
+  background: #8fb0f4;
+}
+.legend i.s,
+.needBar i.s {
+  background: #ffd75e;
+}
+.needBar {
+  display: flex;
+  gap: 3px;
+  width: 210px;
+  height: 10px;
+  margin-bottom: 6px;
+}
+.needBar i {
+  border-radius: 5px;
+}
+.poTable td:has(.needBar) {
+  text-align: left;
+}
+.poTable td:has(.needBar) small {
+  color: var(--sub);
+}
+.draftList > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+}
+.draftList > div > span:nth-child(2) {
+  flex: 1;
+}
+.draftList small {
+  display: block;
+  color: var(--sub);
+}
+.dash .covered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 90px 24px;
+}
+.covered p {
+  color: var(--sub);
+  max-width: 560px;
+}
+.covered .d-btn {
+  margin-top: 16px;
+  min-height: 52px;
+  padding: 0 34px;
+}
+.shelves {
+  width: min(380px, 90%);
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1020px) {
+  .poGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .poSide {
+    position: static;
+  }
+  .dash .inbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inboxList {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    max-height: 420px;
+    overflow-y: auto;
+  }
+}
+@media (max-width: 740px) {
+  .poArrow {
+    display: none;
+  }
+  .dash .stepper {
+    padding: 18px 8px;
+  }
+  .stepper li > span {
+    width: 40px;
+    height: 40px;
+  }
+  .stepper li + li::before {
+    top: 19px;
+    right: calc(50% + 24px);
+    left: calc(-50% + 24px);
+  }
+  .stepper small {
+    display: none;
+  }
+  .stepper b {
+    font-size: 12px;
+  }
+  .bubble {
+    max-width: 100%;
+  }
+  .threadHead,
+  .inboxThread .thread {
+    padding-inline: 18px;
+  }
+  .inboxThread .composer {
+    margin: 18px;
+  }
+  .composer {
+    padding-left: 16px;
+  }
+  .composer .d-btn {
+    padding: 0 18px;
+  }
+  .threadHead {
+    flex-wrap: wrap;
+  }
+}
+
+/* Fit and alignment refinements */
+.dash .poHead .chips :is(.status, .chip) {
+  font: 600 14px var(--ui);
+  letter-spacing: 0;
+}
+.conversation > span:last-child {
+  grid-template-columns: minmax(0, 1fr);
+}
+.convTop,
+.convText {
+  min-width: 0;
+}
+.dash .pickSearch input:focus-visible,
+.dash .composer input:focus-visible {
+  outline: 0;
+}
+.poReorder :is(th, td):nth-child(-n + 4) {
+  text-align: left;
+}
+.needBar {
+  width: 160px;
+}
+.poEdit td,
+.poEdit th {
+  padding-inline: 8px;
+}
+.poEdit .pack {
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+}
+.poEdit .itemName {
+  gap: 10px;
+}
+.poEdit select {
+  min-width: 170px;
+}
+.poEdit input.small {
+  width: 80px;
+}
+.poEdit input[type="date"] {
+  width: 152px;
+}
+.poEdit select {
+  min-width: 150px;
+}
+.poEdit input[type="number"] {
+  -moz-appearance: textfield;
+  padding: 0 10px;
+}
+.poEdit input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+.poEdit input[type="date"] {
+  width: 145px;
+  padding: 0 10px;
+}

@@ -463,7 +463,7 @@ function Other({ second }: { second: boolean }) {
               <button
                 key={o.key}
                 className="requestRow"
-                onClick={() => open("Purchase order", o.key)}
+                onClick={() => go("Purchase order", o.key)}
               >
                 <span className="sq">
                   <Package />

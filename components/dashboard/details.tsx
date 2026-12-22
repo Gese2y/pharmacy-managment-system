@@ -1,5 +1,5 @@
 import { decision, lineLabel } from "./decisions";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Check, ChevronRight, Printer, X } from "lucide-react";
 import { useDash } from "./state";
 import {
@@ -10,7 +10,6 @@ import {
   unitValue,
   accessible,
   type Ticket,
-  type Order,
   type Role,
   type Line,
 } from "./data";
@@ -156,230 +155,70 @@ export function NewRequest({ code }: { code: string }) {
     </form>
   );
 }
-export function Reorder() {
-  const { t, stock, demand, record, sample, go, catalog, cost } = useDash();
-  const drafts: Order[] = [];
-  const proposed = stock
-    .filter((b, index) => stock.findIndex((item) => item.id === b.id) === index)
-    .flatMap((b) => {
-      const vendor = sample.suppliers.find((v) => v.name === b.vendor);
-      if (!vendor?.active || !sample.products[b.id].active) return [];
-      const lead = vendor.lead;
-      const sold = demand.find((d) => d.id === b.id)?.qty ?? 0;
-      const onHand = stock
-        .filter((item) => item.id === b.id && item.days > 0)
-        .reduce((n, item) => n + item.qty, 0);
-      const incoming = sample.orders
-        .filter(
-          (o) =>
-            o.branch === b.branch &&
-            !["Received", "Cancelled"].includes(o.status),
-        )
-        .flatMap((o) => o.lines)
-        .filter((l) => l.id === b.id)
-        .reduce((n, l) => n + l.qty - (l.received ?? 0), 0);
-      const qty = Math.ceil((lead * sold) / 30) + b.min - onHand - incoming;
-      if (qty <= 0) return [];
-      let order = drafts.find(
-        (d) => d.vendor === b.vendor && d.branch === b.branch,
-      );
-      if (!order) {
-        order = {
-          key: "PO-" + crypto.randomUUID(),
-          vendor: b.vendor,
-          branch: b.branch,
-          status: "Draft",
-          lines: [],
-        };
-        drafts.push(order);
-      }
-      order.lines.push({ id: b.id, qty, unitPrice: cost(b.id) });
-      return [[catalog[b.id], qty + " · " + b.vendor]];
-    });
-  return (
-    <>
-      <p>
-        {t(
-          "Average daily sales over 30 days × lead time + safety stock − available and ordered units",
-        )}
-      </p>
-      <Facts entries={proposed} />
-      {drafts.length ? (
-        <button
-          className="d-btn primary"
-          onClick={() => {
-            record(
-              { orders: [...drafts, ...sample.orders] },
-              "Draft orders created",
-              drafts.map((o) => o.key).join(", "),
-              drafts[0].branch,
-            );
-            go("Purchasing", "Draft");
-          }}
-        >
-          {t("Create draft orders")} ({drafts.length})
-        </button>
-      ) : (
-        <p>{t("No matching records")}</p>
-      )}
-    </>
-  );
-}
-export function StockEntry({
-  code,
-  counting,
-}: {
-  code: string;
-  counting: boolean;
-}) {
-  const { t, stock, sample, record, employee, go, orders, today, catalog } =
-    useDash();
-  const order = orders.find((o) => o.key === code);
+export function StockEntry({ code }: { code: string }) {
+  const { t, stock, sample, record, employee, go, catalog } = useDash();
   const [b, choose] = useState(stock.find((b) => b.key === code) || stock[0]);
-  const [qty, count] = useState(counting ? b?.qty : 10);
-  const [expiry, date] = useState("");
-  const [error, fail] = useState("");
-  // Units still expected per order line; a delivery may cover only part of them.
-  const open = (order?.lines ?? [])
-    .map((l) => ({ ...l, open: l.qty - (l.received ?? 0) }))
-    .filter((l) => l.open > 0);
+  const [qty, count] = useState(b?.qty);
   if (!b) return <p>{t("No matching records")}</p>;
-  if (!counting && !order)
-    return <p>{t("Receive goods from a confirmed purchase order.")}</p>;
   return (
     <form
       className="d-form"
       onSubmit={(e) => {
         e.preventDefault();
-        if (counting) {
-          const key = "RQ-" + crypto.randomUUID();
-          const ticket: Ticket = {
-            key,
-            type: "Stock count",
-            batch: b.key,
-            countedFrom: b.qty,
-            id: b.id,
-            branch: b.branch,
-            qty,
-            status: "Pending",
-            by: employee,
-            notes: [b.key + " · " + t("Variance") + " " + (qty - b.qty)],
-          };
-          record(
-            { tickets: [ticket, ...sample.tickets] },
-            "Count submitted",
-            key,
-            b.branch,
-          );
-          go("Requests");
-          return;
-        }
-        const days = (Date.parse(expiry) - Date.parse(today)) / 86400000;
-        const fields = new FormData(e.currentTarget);
-        const lines = open
-          .map((l) => ({ id: l.id, qty: Number(fields.get("got-" + l.id)) }))
-          .filter((l) => l.qty > 0);
-        if (!lines.length) {
-          fail(t("Enter the quantity that arrived for at least one item."));
-          return;
-        }
-        const batches = lines.map((l) => ({
-          ...(stock.find((s) => s.id === l.id) ?? b),
-          id: l.id,
-          key: "GR-" + crypto.randomUUID(),
-          qty: l.qty,
-          days,
-          vendor: order?.vendor || b.vendor,
-          shelf: stock.find((s) => s.id === l.id)?.shelf || b.shelf,
-        }));
+        const key = "RQ-" + crypto.randomUUID();
+        const ticket: Ticket = {
+          key,
+          type: "Stock count",
+          batch: b.key,
+          countedFrom: b.qty,
+          id: b.id,
+          branch: b.branch,
+          qty,
+          status: "Pending",
+          by: employee,
+          notes: [b.key + " · " + t("Variance") + " " + (qty - b.qty)],
+        };
         record(
-          {
-            stock: [...batches, ...sample.stock],
-            orders: sample.orders.map((o) =>
-              o.key === order?.key ? { ...o } : o,
-            ),
-          },
-          "Goods received",
-          batches.map((o) => o.key).join(", "),
+          { tickets: [ticket, ...sample.tickets] },
+          "Count submitted",
+          key,
           b.branch,
         );
-        go("Inventory");
+        go("Requests");
       }}
     >
-      {order ? (
-        <>
-          {open.map((l) => (
-            <label key={l.id}>
-              {catalog[l.id]} · {t("Arrived")} ({t("expected")} {l.open})
-              <input
-                type="number"
-                name={"got-" + l.id}
-                required
-                min={0}
-                max={l.open}
-                defaultValue={l.open}
-              />
-            </label>
+      <label>
+        {t("Product")}
+        <select
+          value={b.key}
+          onChange={(e) => {
+            const item = stock.find((s) => s.key === e.target.value)!;
+            choose(item);
+            count(item.qty);
+          }}
+        >
+          {stock.map((s) => (
+            <option key={s.key} value={s.key}>
+              {catalog[s.id]} · {s.key}
+            </option>
           ))}
-          {error && (
-            <p className="formError" role="alert">
-              {error}
-            </p>
-          )}
-        </>
-      ) : (
-        <>
-          <label>
-            {t("Product")}
-            <select
-              value={b.key}
-              onChange={(e) => {
-                const item = stock.find((s) => s.key === e.target.value)!;
-                choose(item);
-                if (counting) count(item.qty);
-              }}
-            >
-              {stock.map((s) => (
-                <option key={s.key} value={s.key}>
-                  {catalog[s.id]} · {s.key}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {t("Quantity")}
-            <input
-              type="number"
-              required
-              min={counting ? 0 : 1}
-              max={99999}
-              value={qty}
-              onChange={(e) => count(Number(e.target.value))}
-            />
-          </label>
-        </>
-      )}
-      {counting ? (
-        <p>
-          {t("Variance")} · {qty - b.qty}
-        </p>
-      ) : (
-        <label>
-          {t("Expiry")}
-          <input
-            type="date"
-            min={new Date(Date.parse(today) + 86400000)
-              .toISOString()
-              .slice(0, 10)}
-            required
-            value={expiry}
-            onChange={(e) => date(e.target.value)}
-          />
-        </label>
-      )}
-      <button className="d-btn primary">
-        {t(counting ? "Submit for approval" : "Receive goods")}
-      </button>
+        </select>
+      </label>
+      <label>
+        {t("Quantity")}
+        <input
+          type="number"
+          required
+          min={0}
+          max={99999}
+          value={qty}
+          onChange={(e) => count(Number(e.target.value))}
+        />
+      </label>
+      <p>
+        {t("Variance")} · {qty - b.qty}
+      </p>
+      <button className="d-btn primary">{t("Submit for approval")}</button>
     </form>
   );
 }
@@ -407,14 +246,8 @@ export function Details({ name, id }: { name: string; id: string }) {
     price,
     cost,
     needsRx,
-    orderValue,
     vendors,
-    readMessages,
   } = useDash();
-  // Opening an order marks its messages as read for this person.
-  useEffect(() => {
-    if (name === "Purchase order") readMessages(id);
-  }, [name, id]);
   const [message, set] = useState("");
   const [error, fail] = useState("");
   const date = (offset: number) =>
@@ -553,7 +386,7 @@ export function Details({ name, id }: { name: string; id: string }) {
             <button
               key={o.key}
               className="quickRow"
-              onClick={() => open("Purchase order", o.key)}
+              onClick={() => go("Purchase order", o.key)}
             >
               {o.key}
               <b>{t(o.status)}</b>
@@ -562,255 +395,6 @@ export function Details({ name, id }: { name: string; id: string }) {
           ))}
       </>
     );
-  if (name === "Purchase order") {
-    const o = orders.find((o) => o.key === id)!;
-    const pending = o.lines.some((l) => l.proposed != null);
-    const partial = o.status === "Partially received";
-    const next =
-      store && o.status === "Draft"
-        ? "Sent"
-        : supplier && o.status === "Sent"
-          ? "Confirmed"
-          : supplier && ["Confirmed", "Partially received"].includes(o.status)
-            ? "In transit"
-            : null;
-    // Records an order action, patching the order so commands.ts sends it.
-    const act = (
-      action: string,
-      change: Partial<Order> = {},
-      details?: string,
-    ) => {
-      record(
-        {
-          orders: sample.orders.map((row) =>
-            row.key === o.key ? { ...row, ...change } : row,
-          ),
-        },
-        action,
-        o.key,
-        o.branch,
-        details,
-      );
-    };
-    return (
-      <>
-        <h3>
-          {id} · {o.vendor}
-        </h3>
-        <Facts
-          entries={[
-            [t("Branch"), branches[o.branch]],
-            ["Status", o.status],
-            ...(o.eta ? [["Delivery date", o.eta]] : []),
-            ...(o.invoice ? [["Invoice", o.invoice]] : []),
-            ...o.lines.map((l) => [
-              catalog[l.id],
-              l.qty +
-                " × " +
-                format(l.unitPrice ?? cost(l.id), true) +
-                (l.proposed != null
-                  ? " · " +
-                    t(l.proposed ? "Supplier offers" : "Unavailable") +
-                    (l.proposed ? " " + l.proposed : "")
-                  : "") +
-                (partial || l.received
-                  ? " · " + t("Received") + " " + (l.received ?? 0)
-                  : ""),
-            ]),
-            ["Total (ETB)", format(orderValue(o), true)],
-          ]}
-        />
-        {pending && (
-          <p className="formError" role="status">
-            {t(
-              store
-                ? "The supplier proposed changes. Approve or reject them before the order is confirmed."
-                : "Waiting for the store keeper to approve your changes.",
-            )}
-          </p>
-        )}
-        {store && o.status === "Sent" && pending && (
-          <>
-            <button
-              className="d-btn primary"
-              onClick={() => {
-                act("Changes approved");
-                close();
-              }}
-            >
-              {t("Approve changes")}
-            </button>
-            <button
-              className="d-btn"
-              onClick={() => {
-                act("Changes rejected");
-                close();
-              }}
-            >
-              {t("Reject changes")}
-            </button>
-          </>
-        )}
-        {supplier && !["Received", "Cancelled"].includes(o.status) && (
-          <form
-            className="d-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const fields = new FormData(e.currentTarget);
-              act("Delivery updated", {
-                eta: String(fields.get("eta")),
-                invoice: String(fields.get("invoice")),
-                lines: o.lines.map((l) =>
-                  fields.has("price-" + l.id)
-                    ? {
-                        ...l,
-                        unitPrice: Math.round(
-                          Number(fields.get("price-" + l.id)) * 100,
-                        ),
-                        proposed: Number(fields.get("qty-" + l.id)),
-                      }
-                    : l,
-                ),
-              });
-              close();
-            }}
-          >
-            <label>
-              {t("Delivery date")}
-              <input
-                type="date"
-                name="eta"
-                required={o.status !== "Sent"}
-                min={today}
-                defaultValue={o.eta}
-              />
-            </label>
-            <label>
-              {t("Invoice reference")}
-              <input name="invoice" defaultValue={o.invoice} maxLength={38} />
-            </label>
-            {o.status === "Sent" &&
-              o.lines.map((l) => (
-                <div className="formPair" key={l.id}>
-                  <label>
-                    {catalog[l.id]} · {t("Unit price (ETB)")}
-                    <input
-                      type="number"
-                      name={"price-" + l.id}
-                      required
-                      min={0.01}
-                      max={1000000}
-                      step={0.01}
-                      defaultValue={(l.unitPrice ?? cost(l.id)) / 100}
-                    />
-                  </label>
-                  <label>
-                    {t("Available quantity")} ({t("ordered")} {l.qty})
-                    <input
-                      type="number"
-                      name={"qty-" + l.id}
-                      required
-                      min={0}
-                      max={l.qty}
-                      defaultValue={l.proposed ?? l.qty}
-                    />
-                  </label>
-                </div>
-              ))}
-            <button className="d-btn">
-              {t(
-                o.status === "Sent"
-                  ? "Save prices and delivery"
-                  : "Save delivery details",
-              )}
-            </button>
-          </form>
-        )}
-        {next && (
-          <button
-            className="d-btn primary"
-            disabled={next === "Confirmed" && pending}
-            onClick={() => {
-              act(next, { status: next });
-              close();
-            }}
-          >
-            {t(
-              next === "Sent"
-                ? "Send order"
-                : next === "Confirmed"
-                  ? "Confirm order"
-                  : "Mark in transit",
-            )}
-          </button>
-        )}
-        {store && o.status === "Draft" && (
-          <button className="d-btn" onClick={() => open("Edit order", o.key)}>
-            {t("Edit order")}
-          </button>
-        )}
-        {store &&
-          ["Confirmed", "In transit", "Partially received"].includes(
-            o.status,
-          ) && (
-            <button
-              className="d-btn primary"
-              onClick={() => open("Receive goods", o.key)}
-            >
-              {t("Receive goods")}
-            </button>
-          )}
-        {store && partial && (
-          <button
-            className="d-btn"
-            onClick={() => {
-              act("Remainder closed", { status: "Received" });
-              close();
-            }}
-          >
-            {t("Close remainder")}
-          </button>
-        )}
-        {(store || supplier) && o.status !== "Draft" && (
-          <section className="orderChat">
-            <h3>{t("Messages")}</h3>
-            {(o.notes ?? []).map((n, i) => (
-              <p key={i}>
-                <b>{n.by}</b> <small>{n.at}</small>
-                <br />
-                {n.body}
-              </p>
-            ))}
-            {!o.notes?.length && <small>{t("No messages yet")}</small>}
-            <form
-              className="d-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const body = String(
-                  new FormData(e.currentTarget).get("message"),
-                ).trim();
-                if (!body) return;
-                act(
-                  "Note added",
-                  {
-                    notes: [...(o.notes ?? []), { by: employee, body, at: "" }],
-                  },
-                  body,
-                );
-                e.currentTarget.reset();
-              }}
-            >
-              <label>
-                {t("Message")}
-                <textarea name="message" required maxLength={500} />
-              </label>
-              <button className="d-btn">{t("Send message")}</button>
-            </form>
-          </section>
-        )}
-      </>
-    );
-  }
   if (name === "Request") {
     const r = tickets.find((r) => r.key === id)!;
     function save(status: string, note?: string) {

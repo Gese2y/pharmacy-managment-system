@@ -542,10 +542,14 @@ test("Suppliers propose shortages for approval, chat on orders and deliveries ca
   expect((await note("Supplier", "Yes, on Monday.")).ok()).toBeTruthy();
   expect((await note("Manager", "Hello")).status()).toBe(403);
   const notes = (await order("Supplier")).notes!;
-  expect(notes.map((n) => n.body)).toEqual([
-    "Can you send the rest next week?",
-    "Yes, on Monday.",
-  ]);
+  // Each proposal also posted an automatic "Updated the order" message.
+  const automatic = notes.filter((n) =>
+    n.body.startsWith("Updated the order:"),
+  );
+  expect(automatic).toHaveLength(2);
+  expect(
+    notes.filter((n) => !automatic.includes(n)).map((n) => n.body),
+  ).toEqual(["Can you send the rest next week?", "Yes, on Monday."]);
 
   expect(
     (await send(await login("Supplier"), "Confirmed", base)).ok(),
@@ -668,4 +672,75 @@ test("Order messages are unread for the other side until the order is opened", a
       })
     ).status(),
   ).toBe(403);
+});
+
+test("A supplier's price and quantity changes notify the store keeper once", async ({
+  request,
+}) => {
+  const headers = {
+    "X-Pharmacy": "1",
+    Origin: new URL(process.env.BASE_URL || "http://127.0.0.1:3097").origin,
+  };
+  async function login(role: Role) {
+    expect(
+      (await request.post("/api/v1/session", { headers, data: { role } })).ok(),
+    ).toBeTruthy();
+    return (await (await request.get("/api/v1/workspace")).json()) as Example;
+  }
+  const unread = async () =>
+    (
+      (await (await request.get("/api/v1/messages")).json()) as {
+        order: string;
+        body: string;
+      }[]
+    ).filter((m) => m.order === key);
+  const key = "PO-" + crypto.randomUUID();
+  const send = (s: Example, action: string, order: object) =>
+    request.post("/api/v1/orders", {
+      headers,
+      data: {
+        actorID: s.actor.ID,
+        branch: 0,
+        revision: s.revision,
+        action,
+        key,
+        orders: [order],
+      },
+    });
+  const vendor = (await login("Supplier")).actor.Area;
+  const keeper = await login("Store keeper");
+  const [a, b] = keeper.products.flatMap((p, i) => (p.active ? [i] : []));
+  const base = { key, vendor, status: "Draft", eta: "", invoice: "" };
+  await send(keeper, "Draft orders created", {
+    ...base,
+    lines: [
+      { id: a, qty: 10 },
+      { id: b, qty: 5 },
+    ],
+  });
+  await send(await login("Store keeper"), "Sent", base);
+  const update = async () => {
+    const s = await login("Supplier");
+    const o = s.orders.find((o) => o.key === key)!;
+    return send(s, "Delivery updated", {
+      ...base,
+      lines: o.lines.map((l) =>
+        l.id === a
+          ? { ...l, unitPrice: 9999, proposed: 10 }
+          : { ...l, proposed: 0 },
+      ),
+    });
+  };
+  expect((await update()).ok()).toBeTruthy();
+  await login("Store keeper");
+  const [note] = await unread();
+  expect(note.body).toContain("Updated the order:");
+  expect(note.body).toContain(keeper.products[a].name + " price");
+  expect(note.body).toContain("→ 99.99 ETB");
+  expect(note.body).toContain(
+    keeper.products[b].name + " unavailable (ordered 5)",
+  );
+  expect((await update()).ok()).toBeTruthy();
+  await login("Store keeper");
+  expect(await unread()).toHaveLength(1);
 });

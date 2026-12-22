@@ -1,6 +1,7 @@
 package service
 
 import (
+	"fmt"
 	"pharmacy/internal/model"
 	"strings"
 )
@@ -85,11 +86,15 @@ func purchase(t *Tx, a Actor, c Command) error {
 			t.Exec("UPDATE orders SET invoice=?,eta=NULLIF(?,'') WHERE code=?", o.Invoice, o.Eta, o.Key)
 			// Until confirming, suppliers quote their own unit prices and may propose
 			// a lower quantity (0 when unavailable) for the store keeper to approve.
+			// Each change is also posted as a message so the store keeper is notified.
+			changes := []string{}
 			for _, l := range o.Lines {
 				if t.Int("SELECT COUNT(*) FROM order_lines WHERE po=? AND product=?", o.Key, l.ID) != 1 {
 					return Invalid
 				}
+				name := t.Text("SELECT name FROM products WHERE id=?", l.ID)
 				qty := t.Int("SELECT qty FROM order_lines WHERE po=? AND product=?", o.Key, l.ID)
+				was := t.Int("SELECT COALESCE(proposed,qty) FROM order_lines WHERE po=? AND product=?", o.Key, l.ID)
 				if l.Proposed != nil && int64(*l.Proposed) != qty {
 					if old != "Sent" || *l.Proposed < 0 || int64(*l.Proposed) > qty {
 						return Invalid
@@ -98,13 +103,29 @@ func purchase(t *Tx, a Actor, c Command) error {
 				} else if l.Proposed != nil {
 					t.Exec("UPDATE order_lines SET proposed=NULL WHERE po=? AND product=?", o.Key, l.ID)
 				}
-				if l.UnitPrice == t.Int("SELECT CAST(price*100 AS SIGNED) FROM order_lines WHERE po=? AND product=?", o.Key, l.ID) {
+				if l.Proposed != nil && int64(*l.Proposed) != was {
+					if *l.Proposed == 0 {
+						changes = append(changes, fmt.Sprintf("%s unavailable (ordered %d)", name, qty))
+					} else {
+						changes = append(changes, fmt.Sprintf("%s quantity %d → %d (ordered %d)", name, was, *l.Proposed, qty))
+					}
+				}
+				price := t.Int("SELECT CAST(price*100 AS SIGNED) FROM order_lines WHERE po=? AND product=?", o.Key, l.ID)
+				if l.UnitPrice == price {
 					continue
 				}
 				if old != "Sent" || l.UnitPrice <= 0 || l.UnitPrice > 100000000 {
 					return Invalid
 				}
 				t.Exec("UPDATE order_lines SET price=? WHERE po=? AND product=?", money(l.UnitPrice), o.Key, l.ID)
+				changes = append(changes, fmt.Sprintf("%s price %s → %s ETB", name, money(price), money(l.UnitPrice)))
+			}
+			if len(changes) > 0 {
+				body := []rune("Updated the order: " + strings.Join(changes, "; "))
+				if len(body) > 500 {
+					body = append(body[:499], '…')
+				}
+				t.Exec("INSERT INTO order_notes(po,author,body,staff) VALUES(?,?,?,?)", o.Key, a.Name, string(body), a.ID)
 			}
 		case keeper && old == "Sent" && pending > 0 && c.Action == "Changes approved":
 			t.Exec("DELETE FROM order_lines WHERE po=? AND proposed=0", o.Key)

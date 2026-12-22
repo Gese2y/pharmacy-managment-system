@@ -239,7 +239,15 @@ export type Order = {
   invoice?: string;
   notes?: { by: string; body: string; at: string }[];
 };
+export type Message = {
+  id: number;
+  order: string;
+  by: string;
+  body: string;
+  at: string;
+};
 export type Example = {
+  messages?: Message[];
   today: string;
   branches: string[];
   branchCodes: string[];

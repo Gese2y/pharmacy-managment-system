@@ -290,6 +290,7 @@ export function Work() {
     manager,
     supplier,
     toast,
+    messages,
   } = useDash();
   const data = (
     titles: string[],
@@ -368,7 +369,7 @@ export function Work() {
         ) : (
           action("New request")
         );
-      return data(
+      const table = data(
         [
           "Product",
           "Batch",
@@ -392,6 +393,32 @@ export function Work() {
         5,
         (i) => open("Batch", list[i].key),
         tasks,
+      );
+      if (name !== "Alerts" || !messages.length) return table;
+      return (
+        <>
+          <section className="tile dataPanel messageAlerts">
+            <h2>
+              {t("New messages")} <small>{messages.length}</small>
+            </h2>
+            {messages.map((m) => (
+              <button
+                key={m.id}
+                className="quickRow"
+                onClick={() => open("Purchase order", m.order)}
+              >
+                <span>
+                  <b>{m.by}</b> · {m.order}
+                  <small>
+                    {m.at} · {m.body}
+                  </small>
+                </span>
+                <ChevronRight size={16} />
+              </button>
+            ))}
+          </section>
+          {table}
+        </>
       );
     }
     case "Purchasing":

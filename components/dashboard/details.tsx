@@ -1,5 +1,5 @@
 import { decision, lineLabel } from "./decisions";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Check, ChevronRight, Printer, X } from "lucide-react";
 import { useDash } from "./state";
 import {
@@ -409,7 +409,12 @@ export function Details({ name, id }: { name: string; id: string }) {
     needsRx,
     orderValue,
     vendors,
+    readMessages,
   } = useDash();
+  // Opening an order marks its messages as read for this person.
+  useEffect(() => {
+    if (name === "Purchase order") readMessages(id);
+  }, [name, id]);
   const [message, set] = useState("");
   const [error, fail] = useState("");
   const date = (offset: number) =>

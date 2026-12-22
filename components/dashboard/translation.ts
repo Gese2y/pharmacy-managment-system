@@ -218,6 +218,8 @@ export const amharic: Record<string, string> = {
   None: "የለም",
   "Opening hours": "የሥራ ሰዓት",
   "Opening stock": "የመጀመሪያ ክምችት",
+  "New message": "አዲስ መልዕክት",
+  "New messages": "አዲስ መልዕክቶች",
   "Partially received": "በከፊል ገብቷል",
   Cancelled: "ተሰርዟል",
   "Supplier offers": "አቅራቢው የሚያቀርበው",

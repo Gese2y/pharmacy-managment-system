@@ -85,8 +85,19 @@ function Logo() {
   );
 }
 export function Nav() {
-  const { nav, go, screen, t, pending, unread, supplier, admin, p, sample } =
-    useDash();
+  const {
+    nav,
+    go,
+    screen,
+    t,
+    pending,
+    unread,
+    supplier,
+    admin,
+    p,
+    sample,
+    messages,
+  } = useDash();
   return (
     <nav aria-label={t("Workspace")}>
       {nav.map((name, i) => {
@@ -97,7 +108,7 @@ export function Nav() {
             : name === "Requests" && p.role !== "Pharmacist"
               ? pending.length
               : name === "Alerts" && p.role !== "Pharmacist"
-                ? unread.length
+                ? unread.length + messages.length
                 : 0;
         return (
           <div key={name}>
@@ -173,6 +184,7 @@ function Head({ second }: { second: boolean }) {
     go,
     admin,
     supplier,
+    messages,
   } = useDash();
   const [profile, toggle] = useState(false);
   useEffect(() => {
@@ -262,11 +274,16 @@ function Head({ second }: { second: boolean }) {
         {nav.includes("Alerts") && (
           <button
             className="d-icon bell"
-            aria-label={t("Alerts")}
+            aria-label={
+              t("Alerts") +
+              (messages.length
+                ? " · " + messages.length + " " + t("New message")
+                : "")
+            }
             onClick={() => go("Alerts")}
           >
             <Bell />
-            {!!unread.length && <i />}
+            {!!(unread.length || messages.length) && <i />}
           </button>
         )}
         <div className="profile">

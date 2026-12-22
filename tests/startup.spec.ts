@@ -314,3 +314,82 @@ test("A manual order moves through supplier confirmation, tracking and receiving
   await page.locator("dialog .primary").click();
   await expect(page.locator("tbody tr").first()).toContainText("GR-");
 });
+
+test("A supplier message notifies the store keeper and clears once the order is opened", async ({
+  page,
+  request,
+}) => {
+  const headers = {
+    Origin: new URL(process.env.BASE_URL || "http://127.0.0.1:3097").origin,
+    "X-Pharmacy": "1",
+  };
+  // The supplier and setup act through a separate API session; the page stays the store keeper.
+  const as = async (role: string) => {
+    await request.post("/api/v1/session", { headers, data: { role } });
+    return (await (await request.get("/api/v1/workspace")).json()) as {
+      actor: { ID: number; Area: string };
+      revision: number;
+      products: { active: boolean }[];
+    };
+  };
+  const vendor = (await as("Supplier")).actor.Area;
+  const key = "PO-" + crypto.randomUUID();
+  const base = { key, vendor, status: "Draft", eta: "", invoice: "" };
+  const post = async (
+    role: string,
+    action: string,
+    order: object,
+    extra = {},
+  ) => {
+    const s = await as(role);
+    return request.post("/api/v1/orders", {
+      headers,
+      data: {
+        actorID: s.actor.ID,
+        branch: 0,
+        revision: s.revision,
+        action,
+        key,
+        orders: [order],
+        ...extra,
+      },
+    });
+  };
+  const id = (await as("Store keeper")).products.findIndex((p) => p.active);
+  await post("Store keeper", "Draft orders created", {
+    ...base,
+    lines: [{ id, qty: 3 }],
+  });
+  await post("Store keeper", "Sent", base);
+  await page.request.post("/api/v1/session", {
+    headers,
+    data: { role: "Store keeper" },
+  });
+  await page.goto("/dashboard");
+  await expect(page.locator(".who")).toContainText("Store keeper");
+  // The bell dot also covers stock alerts, so check the label's message count.
+  await expect(page.locator(".bell")).not.toHaveAttribute(
+    "aria-label",
+    /message/,
+  );
+  await post("Supplier", "Note added", base, { details: "Only 2 left." });
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange")),
+  );
+  await expect(page.locator(".d-toast")).toContainText("Only 2 left.");
+  await expect(page.locator(".bell")).toHaveAttribute(
+    "aria-label",
+    /1 New message/,
+  );
+  await expect(page.locator(".bell i")).toHaveCount(1);
+  await page.locator(".bell").click();
+  await expect(page.locator(".messageAlerts")).toContainText("Only 2 left.");
+  await page.locator(".messageAlerts .quickRow").first().click();
+  await expect(page.locator("dialog")).toContainText("Only 2 left.");
+  await page.locator("dialog").getByLabel("Close").click();
+  await expect(page.locator(".messageAlerts")).toHaveCount(0);
+  await expect(page.locator(".bell")).not.toHaveAttribute(
+    "aria-label",
+    /message/,
+  );
+});

@@ -16,6 +16,15 @@ func (t *Tx) Sites() map[string]Object {
 	}
 	return sites
 }
+
+// Messages lists order messages others wrote that the actor has not read yet:
+// a store keeper's branch orders, or a supplier's own sent orders.
+func (t *Tx) Messages(a model.Actor) []Object {
+	if a.Role != model.Store && a.Role != model.Supplier {
+		return []Object{}
+	}
+	return t.Rows("SELECT n.id,n.po AS `order`,n.author AS `by`,n.body,DATE_FORMAT(n.created_at,'%Y-%m-%d %H:%i') at FROM order_notes n JOIN orders o ON o.code=n.po LEFT JOIN note_reads r ON r.staff=? AND r.po=n.po WHERE COALESCE(n.staff,0)<>? AND n.id>COALESCE(r.last_id,0) AND IF(?,o.vendor=? AND o.status<>'Draft',?=-1 OR o.branch=?) ORDER BY n.id DESC LIMIT 50", a.ID, a.ID, a.Role == model.Supplier, a.Area, a.Branch, a.Branch)
+}
 func (t *Tx) Workspace(a model.Actor) Object {
 	s := Object{}
 	for _, k := range []string{"clients", "orders", "sales", "queue", "staff", "tickets", "movements", "log", "stock", "collections", "suppliers", "read", "days", "demand"} {
@@ -68,6 +77,7 @@ func (t *Tx) Workspace(a model.Actor) Object {
 		s["products"] = t.Rows("SELECT name FROM products ORDER BY id")
 		s["rules"] = Object{"tins": []string{}}
 	}
+	s["messages"] = t.Messages(a)
 	if manager || store || supplier {
 		s["orders"] = t.Rows("SELECT code AS `key`,branch,vendor,status,eta,invoice,(SELECT JSON_ARRAYAGG(JSON_OBJECT('id',product,'qty',qty,'unitPrice',price*100,'proposed',proposed,'received',received)) FROM order_lines WHERE po=o.code) Jlines,COALESCE((SELECT JSON_ARRAYAGG(JSON_OBJECT('by',author,'body',body,'at',at)) FROM (SELECT author,body,DATE_FORMAT(created_at,'%Y-%m-%d %H:%i') at FROM order_notes WHERE po=o.code ORDER BY id) n),JSON_ARRAY()) Jnotes FROM orders o WHERE (?=-1 OR branch=?) AND (?=0 OR (vendor=? AND status<>'Draft')) ORDER BY created_at DESC,code DESC", b, b, supplier, a.Area)
 	}

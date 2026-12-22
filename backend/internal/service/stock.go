@@ -77,7 +77,7 @@ func purchase(t *Tx, a Actor, c Command) error {
 			if old == "" || old == "Draft" || !valid(body) || len([]rune(body)) > 500 {
 				return Invalid
 			}
-			t.Exec("INSERT INTO order_notes(po,author,body) VALUES(?,?,?)", o.Key, a.Name, body)
+			t.Exec("INSERT INTO order_notes(po,author,body,staff) VALUES(?,?,?,?)", o.Key, a.Name, body, a.ID)
 		case c.Action == "Delivery updated" && !keeper && allowed(old, "Sent", "Confirmed", "In transit", "Partially received"):
 			if o.Eta != "" && o.Eta < t.Text("SELECT CURDATE()") {
 				return Invalid

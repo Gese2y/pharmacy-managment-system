@@ -420,3 +420,9 @@ button.quickRow:not(:disabled):hover {
   color: var(--sub);
   font-size: 11px;
 }
+.messageAlerts {
+  margin-bottom: 16px;
+}
+.messageAlerts .quickRow span {
+  flex: 1;
+}

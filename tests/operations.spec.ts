@@ -586,3 +586,86 @@ test("Suppliers propose shortages for approval, chat on orders and deliveries ca
   expect((await order("Store keeper")).status).toBe("Received");
   expect((await receive(2)).status()).toBe(422);
 });
+
+test("Order messages are unread for the other side until the order is opened", async ({
+  request,
+}) => {
+  const headers = {
+    "X-Pharmacy": "1",
+    Origin: new URL(process.env.BASE_URL || "http://127.0.0.1:3097").origin,
+  };
+  async function login(role: Role) {
+    expect(
+      (await request.post("/api/v1/session", { headers, data: { role } })).ok(),
+    ).toBeTruthy();
+    return (await (await request.get("/api/v1/workspace")).json()) as Example;
+  }
+  const unread = async () =>
+    (await (await request.get("/api/v1/messages")).json()) as {
+      order: string;
+      by: string;
+      body: string;
+    }[];
+  const key = "PO-" + crypto.randomUUID();
+  const send = (s: Example, action: string, order: object, extra = {}) =>
+    request.post("/api/v1/orders", {
+      headers,
+      data: {
+        actorID: s.actor.ID,
+        branch: 0,
+        revision: s.revision,
+        action,
+        key,
+        orders: [order],
+        ...extra,
+      },
+    });
+  const supplier = await login("Supplier");
+  const vendor = supplier.actor.Area;
+  const keeper = await login("Store keeper");
+  const id = keeper.products.findIndex((p) => p.active);
+  const base = { key, vendor, status: "Draft", eta: "", invoice: "" };
+  await send(keeper, "Draft orders created", {
+    ...base,
+    lines: [{ id, qty: 3 }],
+  });
+  await send(await login("Store keeper"), "Sent", base);
+  expect(
+    (
+      await send(await login("Supplier"), "Note added", base, {
+        details: "Only 2 left.",
+      })
+    ).ok(),
+  ).toBeTruthy();
+  expect((await unread()).some((m) => m.order === key)).toBeFalsy();
+  const before = await login("Store keeper");
+  const mine = (await unread()).filter((m) => m.order === key);
+  expect(mine.map((m) => [m.by, m.body])).toEqual([
+    [supplier.actor.Name, "Only 2 left."],
+  ]);
+  expect(
+    (
+      await request.post("/api/v1/messages", {
+        headers,
+        data: { order: key },
+      })
+    ).ok(),
+  ).toBeTruthy();
+  expect((await unread()).some((m) => m.order === key)).toBeFalsy();
+  const after = await login("Store keeper");
+  expect(after.revision).toBe(before.revision);
+  expect(after.messages?.some((m) => m.order === key)).toBeFalsy();
+  await send(after, "Note added", base, { details: "Fine, send 2." });
+  expect((await unread()).some((m) => m.order === key)).toBeFalsy();
+  await login("Supplier");
+  expect((await unread()).map((m) => m.body)).toContain("Fine, send 2.");
+  await login("Cashier");
+  expect(
+    (
+      await request.post("/api/v1/messages", {
+        headers,
+        data: { order: key },
+      })
+    ).status(),
+  ).toBe(403);
+});

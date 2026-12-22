@@ -42,7 +42,7 @@ func (s Server) failure(ev event) {
 func (s Server) Routes() http.Handler {
 	s.rate = &limiter{}
 	mux := http.NewServeMux()
-	for _, route := range []string{"GET /api/v1/public/{slug}", "GET /api/v1/me", "GET /api/v1/workspace", "GET /api/v1/backup", "GET /api/v1/sites", "PUT /api/v1/sites/{slug}", "POST /api/v1/{resource}"} {
+	for _, route := range []string{"GET /api/v1/public/{slug}", "GET /api/v1/me", "GET /api/v1/workspace", "GET /api/v1/messages", "GET /api/v1/backup", "GET /api/v1/sites", "PUT /api/v1/sites/{slug}", "POST /api/v1/{resource}"} {
 		mux.HandleFunc(route, s.handle)
 	}
 	return s.guard(mux)
@@ -80,6 +80,9 @@ func (s Server) execute(w http.ResponseWriter, r *http.Request, t *repository.Tx
 	}
 	ev.staff = id
 	ev.branch = a.Branch
+	if path == "messages" {
+		return s.messages(r, t, a, write, ev)
+	}
 	if !write {
 		switch path {
 		case "me":
@@ -233,4 +236,26 @@ func (s Server) handle(w http.ResponseWriter, r *http.Request) {
 func fail(w http.ResponseWriter, status int, message string) {
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(map[string]string{"error": message})
+}
+
+// messages lists unread order messages, or marks one order's messages read.
+// Reading changes no shared business data, so it skips the revision bump.
+func (s Server) messages(r *http.Request, t *repository.Tx, a model.Actor, write bool, ev *event) (any, error) {
+	if !write {
+		return t.Messages(a), t.Err
+	}
+	var m struct{ Order string }
+	if e := decode(r, &m); e != nil {
+		return nil, e
+	}
+	if a.Role != model.Store && a.Role != model.Supplier {
+		return nil, service.Denied
+	}
+	if t.Int("SELECT COUNT(*) FROM orders WHERE code=? AND status<>'Draft' AND IF(?,vendor=?,?=-1 OR branch=?)", m.Order, a.Role == model.Supplier, a.Area, a.Branch, a.Branch) != 1 {
+		return nil, service.Invalid
+	}
+	ev.action = "Messages read"
+	ev.resource = "orders/" + fmt.Sprintf("%x", digest(m.Order)[:10])
+	t.Exec("INSERT INTO note_reads(staff,po,last_id) SELECT ?,?,x.m FROM (SELECT MAX(id) m FROM order_notes WHERE po=?) x WHERE x.m IS NOT NULL ON DUPLICATE KEY UPDATE last_id=GREATEST(note_reads.last_id,x.m)", a.ID, m.Order, m.Order)
+	return true, t.Err
 }

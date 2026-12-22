@@ -17,6 +17,7 @@ import {
   type Role,
   type Branch,
   type Example,
+  type Message,
 } from "./data";
 import { submit } from "./commands";
 import { api } from "../api";
@@ -122,6 +123,52 @@ function useStore(first: Example) {
   const counter = cashier || role === "Pharmacist";
   const store = role === "Store keeper";
   const nav = accessible[role];
+  // Unread order messages from others. Polled so a new message shows up without
+  // a reload; reading them changes no business data and needs no revision.
+  const [messages, setMessages] = useState<Message[]>(first.messages ?? []);
+  const seen = useRef(new Set((first.messages ?? []).map((m) => m.id)));
+  const arrived = (list: Message[]) => {
+    const fresh = list.filter((m) => !seen.current.has(m.id));
+    list.forEach((m) => seen.current.add(m.id));
+    setMessages(list);
+    if (fresh.length)
+      toast(
+        t("New message") +
+          " · " +
+          fresh[0].by +
+          ": " +
+          (fresh[0].body.length > 60
+            ? fresh[0].body.slice(0, 60) + "…"
+            : fresh[0].body),
+      );
+  };
+  useEffect(() => {
+    if (!store && !supplier) return;
+    const poll = () => {
+      if (!document.hidden)
+        api<Message[]>("messages")
+          .then(arrived)
+          .catch(() => {});
+    };
+    const timer = setInterval(poll, 30000);
+    document.addEventListener("visibilitychange", poll);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", poll);
+    };
+  }, [store, supplier]);
+  useEffect(() => {
+    if (sample.messages) arrived(sample.messages);
+  }, [sample]);
+  const readMessages = (order: string) => {
+    if (!messages.some((m) => m.order === order)) return;
+    setMessages((list) => list.filter((m) => m.order !== order));
+    // The message may be newer than the loaded orders, so refresh them too.
+    api("messages", { order })
+      .then(workspace)
+      .then(replace)
+      .catch(() => {});
+  };
   // Forms call navigation immediately after record. Wait for a successful commit.
   const afterWrite = useRef<(() => void) | null>(null);
   const navigate = (fn: () => void) => {
@@ -291,6 +338,8 @@ function useStore(first: Example) {
     online,
     notice,
     toast,
+    messages,
+    readMessages,
     nav,
     manager,
     store,

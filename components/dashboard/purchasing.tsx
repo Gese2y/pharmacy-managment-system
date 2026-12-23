@@ -461,6 +461,8 @@ export function PurchasingList() {
       <DataTable
         key={group}
         title="Purchase orders"
+        // Exact status within the selected card, e.g. In transit or Cancelled.
+        filter={5}
         grid={{
           titles: [
             "Order",

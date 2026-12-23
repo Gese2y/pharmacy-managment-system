@@ -132,6 +132,12 @@ test("Store keeper drafts POs by supplier, sends one and receives stock", async 
     "true",
   );
   await expect(page.locator(".rail nav")).not.toContainText("Receiving");
+  // The status filter narrows the list to one exact status.
+  await page.locator(".poCard.c-All").click();
+  await page.getByLabel("Status", { exact: true }).selectOption("Sent");
+  await expect(page.locator("tbody tr")).not.toHaveCount(0);
+  for (const status of await page.locator("tbody .status").allTextContents())
+    expect(status).toBe("Sent");
   await role(page, "Supplier");
   await expect(page.locator(".pending").first()).toContainText("Abay Medical");
   await expect(page.locator(".pending").first()).not.toContainText(

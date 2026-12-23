@@ -114,7 +114,7 @@ export function Nav() {
                 : 0;
         return (
           <div key={name}>
-            {(i === 0 || (!supplier && !admin && i === (store ? 3 : 4))) && (
+            {(i === 0 || (!supplier && !admin && i === (store ? 2 : 4))) && (
               <p>{t(i === 0 ? "Workspace" : "Management")}</p>
             )}
             <button

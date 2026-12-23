@@ -176,8 +176,15 @@ function useStore(first: Example) {
     else fn();
   };
   const flushEditor = useRef<null | (() => Promise<boolean>)>(null);
-  const go = (name: string, key?: string) =>
+  const go = (target: string, key?: string) =>
     navigate(async () => {
+      // Store keepers see batches under Stock counts, not a separate Inventory.
+      const name =
+        target === "Inventory" &&
+        !nav.includes(target) &&
+        nav.includes("Stock counts")
+          ? "Stock counts"
+          : target;
       if (flushEditor.current && !(await flushEditor.current())) return;
       show(null);
       setScreen({ name, key });

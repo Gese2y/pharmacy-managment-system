@@ -123,7 +123,8 @@ test("Store keeper drafts POs by supplier, sends one and receives stock", async 
   // Unconfirmed orders cannot be received, and Inventory links to orders ready to receive.
   await expect(page.locator(".poHead .status")).toHaveText("Sent");
   await expect(page.locator(".poSide")).not.toContainText("Receive goods");
-  await nav(page, "Inventory");
+  await expect(page.locator(".rail nav")).not.toContainText("Inventory");
+  await nav(page, "Stock counts");
   await page.getByText("Receive goods", { exact: true }).click();
   await expect(page.locator(".d-modal[open]")).toHaveCount(0);
   await expect(page.locator(".dataPanel h2")).toContainText("Purchase orders");

@@ -539,7 +539,7 @@ test("A store keeper receives new items without a purchase order", async ({
   await page.getByLabel("Shelf · " + product).fill("Z9");
   await expect(page.locator(".poTotal")).toContainText("50.00");
   await receive.click();
-  await expect(page.locator("h1")).toHaveText("Inventory");
+  await expect(page.locator("h1")).toHaveText("Stock counts");
   const s = (await (await page.request.get("/api/v1/workspace")).json()) as {
     products: { name: string; cost: number }[];
     stock: { key: string; id: number; qty: number; shelf: string }[];

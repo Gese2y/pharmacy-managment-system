@@ -392,7 +392,6 @@ export const accessible: Record<Role, string[]> = {
   ],
   "Store keeper": [
     "Overview",
-    "Inventory",
     "Purchasing",
     "Suppliers",
     "Products",

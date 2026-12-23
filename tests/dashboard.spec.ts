@@ -344,7 +344,14 @@ test("Queue advances across layouts and is cleared only after checkout", async (
 }) => {
   await page.goto("/dashboard");
   const row = page.locator("button.rxLine").filter({ hasText: "RX-1048" });
+  // Choosing a row shows that prescription beside the queue.
+  await page.locator("button.rxLine").filter({ hasText: "RX-1050" }).click();
+  await expect(page.locator(".pulseTicket")).toContainText("RX-1050");
+  await expect(
+    page.locator(".pulseTicket").getByRole("button", { name: "Hand over" }),
+  ).toBeVisible();
   await row.click();
+  await expect(page.locator(".pulseTicket")).toContainText("Selam Tadesse");
   await page.getByText("Start preparing").click();
   await expect(row).toContainText("Preparing");
   await page.getByRole("link", { name: "Design 2" }).click();

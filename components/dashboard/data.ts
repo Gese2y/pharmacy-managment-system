@@ -326,6 +326,8 @@ export type Rx = {
   note?: string;
   status: string;
   time: string;
+  // Minutes since the prescription arrived, from the database clock.
+  wait?: number;
 };
 export const reportNames = [
   "Sales by day",

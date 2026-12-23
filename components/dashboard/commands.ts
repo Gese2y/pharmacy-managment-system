@@ -92,7 +92,7 @@ export function submit(
     return send("collections", { payment });
   }
   if (v.queue) {
-    const { time, ...rx } = v.queue.find((x) => x.key === key)!;
+    const { time, wait, ...rx } = v.queue.find((x) => x.key === key)!;
     return send("prescriptions", { rx });
   }
   if (v.drawer) return send("drawer", { amount });

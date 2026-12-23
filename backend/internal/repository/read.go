@@ -85,7 +85,7 @@ func (t *Tx) Workspace(a model.Actor) Object {
 		s["tickets"] = t.Rows("SELECT code AS `key`,branch,kind type,product id,qty,status,author AS `by`,batch,counted countedFrom,receipt,CAST(proposed*100 AS SIGNED) proposed,COALESCE((SELECT JSON_ARRAYAGG(body) FROM replies WHERE request=r.code),JSON_ARRAY()) Jnotes FROM requests r WHERE (?=-1 OR branch=?) AND (?=0 OR (kind='Supplier request' AND EXISTS(SELECT 1 FROM batches WHERE code=r.batch AND vendor=?))) ORDER BY created_at DESC,code DESC", b, b, supplier, a.Area)
 	}
 	if ph {
-		s["queue"] = t.Rows("SELECT code AS `key`,customer,prescriber,note,status,TIME_FORMAT(created_at,'%H:%i') time,(SELECT JSON_ARRAYAGG(product) FROM rx_items WHERE rx=p.code) Jitems FROM prescriptions p WHERE status<>'Dispensed' AND (?=-1 OR branch=?) ORDER BY created_at,code", b, b)
+		s["queue"] = t.Rows("SELECT code AS `key`,customer,prescriber,note,status,TIME_FORMAT(created_at,'%H:%i') time,TIMESTAMPDIFF(MINUTE,created_at,NOW()) wait,(SELECT JSON_ARRAYAGG(product) FROM rx_items WHERE rx=p.code) Jitems FROM prescriptions p WHERE status<>'Dispensed' AND (?=-1 OR branch=?) ORDER BY created_at,code", b, b)
 	}
 
 	if ph || manager || cash {

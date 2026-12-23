@@ -16,8 +16,9 @@ import { format, condition, dayLabel, summary } from "./data";
 import { Pack } from "./art";
 import { Dates } from "./workspace";
 import { DataTable } from "./table";
+import { Pulse } from "./pulse";
 
-function Lookup({ compact }: { compact: boolean }) {
+export function Lookup({ compact }: { compact: boolean }) {
   const { t, stock, open, loaded, catalog, price, goods } = useDash();
   const [q, search] = useState(""),
     [cursor, select] = useState(0);
@@ -124,7 +125,7 @@ function Lookup({ compact }: { compact: boolean }) {
     </section>
   );
 }
-function Status({ status }: { status: string }) {
+export function Status({ status }: { status: string }) {
   const { t } = useDash();
   return (
     <span
@@ -454,6 +455,7 @@ function Shift({ second }: { second: boolean }) {
 }
 export function Counter({ second }: { second: boolean }) {
   const { t, employee, branch, go } = useDash();
+  if (!second) return <Pulse />;
   const action = (
     <button
       className="d-btn primary saleNow"

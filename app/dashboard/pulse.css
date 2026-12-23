@@ -1,0 +1,603 @@
+/* Pharmacist overview, design 01 */
+.pharmacy:has(.pulse) .desk {
+  background: linear-gradient(180deg, #c9dbff 0, #e4edff 340px, #f3f7ff 720px);
+}
+.pharmacy:has(.pulse) .dashHead {
+  background: transparent;
+  border-color: transparent;
+}
+.pulse {
+  display: grid;
+  gap: var(--gap);
+  padding-top: clamp(12px, 1.2vw, 24px);
+}
+.pulse .tile {
+  border-radius: 24px;
+  border: 1px solid #e3eaf7;
+  box-shadow: 0 10px 30px #1c3f9a0d;
+  padding: clamp(20px, 1.7vw, 32px);
+  min-width: 0;
+}
+.pulseHero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 28px;
+  padding: clamp(26px, 2.4vw, 46px);
+  background: linear-gradient(100deg, #fff 45%, #dfeaff 80%, #b9d0ff);
+  border: 1px solid #dce6fa;
+  box-shadow: 0 12px 36px #1c3f9a14;
+  overflow: hidden;
+  min-height: 250px;
+}
+.pulseHero > div {
+  position: relative;
+  z-index: 1;
+  width: min(68%, 1000px);
+  min-width: 0;
+}
+.pharmacy .pulseHero h1 {
+  font-size: clamp(32px, 3vw, 54px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.pulseHero .dashDates {
+  margin: 12px 0 26px;
+  color: #4f5e7b;
+  font-size: 15px;
+}
+.pulseHero .lookupRow {
+  margin: 0;
+  gap: 14px;
+}
+.pulseHero .lookup {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.pulseHero .lookupBox {
+  width: 100%;
+  max-width: none;
+}
+.pulseHero .lookupBox label {
+  height: 60px;
+  border-radius: 16px;
+  padding: 0 8px 0 20px;
+}
+.pulseHero .lookupBox label > svg:nth-of-type(2) {
+  order: 3;
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  border-radius: 11px;
+  background: #e8f0ff;
+  color: var(--blue);
+}
+.pulseHero .saleNow {
+  min-height: 60px;
+  border-radius: 16px !important;
+  padding: 0 24px;
+  font-size: 16px;
+  background: #2f5ff0;
+  box-shadow: 0 10px 24px #2f5ff040;
+  white-space: nowrap;
+}
+.pulseHero > img {
+  position: absolute;
+  right: 3%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(30%, 440px);
+  pointer-events: none;
+}
+.pulseGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(320px, 1fr);
+  gap: var(--gap);
+  align-items: stretch;
+}
+
+/* Queue timeline */
+.pulse .counterHead {
+  min-height: 0;
+  margin-bottom: 18px;
+}
+.pulseTabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 14px;
+  background: #f0f4fc;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.pulseTabs button {
+  display: inline-flex;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #2a3a5c;
+}
+.pulseTabs button b {
+  font-weight: 600;
+}
+.pulseTabs button[aria-pressed="true"] {
+  background: var(--blue);
+  color: #fff;
+}
+.lane {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.9fr) minmax(0, 1.6fr) 120px;
+  gap: 0 14px;
+  align-items: center;
+}
+.laneHead {
+  font-size: 13px;
+  color: var(--sub);
+  padding: 0 16px 10px;
+}
+.laneHead .track {
+  height: 20px;
+}
+.lane .track {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  border-right: 2px solid #2443b8;
+  margin-right: 8%;
+}
+.laneHead .track {
+  border-right: 0;
+}
+.laneHead .track i {
+  position: absolute;
+  font-style: normal;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.laneHead .track i.now {
+  left: 100%;
+  font-weight: 650;
+  color: var(--navy);
+}
+.lane .track i.grid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid #e6ebf4;
+}
+.pulse button.rxLine {
+  min-height: 84px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  flex: none;
+}
+.pulse .rxLine:not(.labels) + .rxLine {
+  border-top-color: transparent;
+}
+.pulse button.rxLine[aria-pressed="true"] {
+  border-color: #3d63e0;
+  background: #f3f7ff;
+}
+.pulse .rxLine .rxStatus {
+  justify-self: end;
+}
+.pulse .rxPerson {
+  min-width: 0;
+}
+.pulse .rxPerson > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pulse .monogram {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.bar {
+  position: relative;
+  height: 40px;
+  border-radius: 20px 0 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 12px;
+}
+.bar em {
+  font: 650 14px var(--ui);
+  color: #14213d;
+  white-space: nowrap;
+}
+.bar.short em {
+  position: absolute;
+  right: calc(100% + 8px);
+}
+.bar.done {
+  background: linear-gradient(90deg, #e4f8f0, #6fd8b0);
+}
+.bar.filling {
+  background: linear-gradient(90deg, #e6edff, #7c9bf0);
+}
+.bar.review {
+  background: linear-gradient(90deg, #fff1d1, #f7b53f);
+}
+
+/* Selected prescription */
+.pulseTicket {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ticketTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--sub);
+  font-size: 15px;
+}
+.ticketWho {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.ticketWho .monogram {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  font-size: 20px;
+}
+.ticketWho b {
+  display: block;
+  font: 650 clamp(22px, 1.6vw, 30px) var(--sans);
+  letter-spacing: -0.03em;
+}
+.ticketWho small {
+  color: var(--sub);
+  font-size: 14px;
+}
+.ticketSteps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  font-size: 14px;
+  color: var(--sub);
+}
+.ticketSteps li::before {
+  content: "";
+  display: block;
+  height: 6px;
+  border-radius: 4px;
+  background: #e3e9f5;
+  margin-bottom: 10px;
+}
+.ticketSteps li.done::before {
+  background: #1d3ea8;
+}
+.ticketSteps li[aria-current="true"] {
+  color: var(--blue);
+  font-weight: 600;
+}
+.ticketSteps li[aria-current="true"]::before {
+  background: #4f7cf0;
+}
+.ticketNote {
+  color: var(--sub);
+  font-size: 13px;
+}
+.ticketItems > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid #e9edf4;
+}
+.ticketItems .pack {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  background: #f0f5ff;
+  border-radius: 12px;
+  padding: 4px;
+}
+.ticketItems span {
+  flex: 1;
+  min-width: 0;
+}
+.ticketItems b {
+  display: block;
+  font-weight: 600;
+}
+.ticketItems small {
+  color: var(--sub);
+}
+.ticketItems em {
+  font-style: normal;
+  font-weight: 650;
+}
+.ticketTotal {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--sub);
+}
+.ticketTotal strong {
+  font: 650 clamp(28px, 2vw, 38px) var(--sans);
+  letter-spacing: -0.03em;
+  color: var(--navy);
+}
+.ticketTotal small {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.pulseTicket .d-btn {
+  min-height: 56px;
+  font-size: 16px;
+  border-radius: 14px !important;
+}
+
+/* Shift */
+.pulse .pulseShift {
+  background: linear-gradient(135deg, #1739c9, #1235b8);
+  border: 0;
+  color: #fff;
+}
+.pulseShift .textLink {
+  color: #fff;
+}
+.shiftBody {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+  gap: clamp(20px, 3vw, 50px);
+  min-height: 330px;
+}
+.pulse .shiftNumbers {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 24px;
+}
+.pulse .shiftNumbers span {
+  display: block;
+  color: #cbd8ff;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+.pulse .shiftNumbers strong {
+  font: 650 30px var(--sans);
+  letter-spacing: -0.03em;
+}
+.pulse .shiftNumbers strong.big {
+  display: block;
+  font-size: clamp(40px, 3.6vw, 64px);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+.pulse .shiftNumbers > div > small {
+  color: #dbe4ff;
+  font-size: 15px;
+}
+.pulse .shiftNumbers strong small {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.shiftNumbers .pair {
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+.hourChart {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.hourHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: #cbd8ff;
+  font-size: 15px;
+  margin-bottom: 18px;
+}
+.hourHead b {
+  color: #fff;
+  font-weight: 650;
+}
+.hourBars {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  gap: 6%;
+  border-bottom: 1px solid #ffffff40;
+  padding: 0 2%;
+  min-height: 200px;
+}
+.hourBars button {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+}
+.hourBars i {
+  display: block;
+  width: 100%;
+  min-height: 3px;
+  border-radius: 10px 10px 0 0;
+  background: #87a4ff;
+  transition: background 0.15s;
+}
+.hourBars button:hover i,
+.hourBars button:focus-visible i {
+  background: #b5c7ff;
+}
+.hourBars button.peak i {
+  background: #ffd93d;
+}
+.hourBars span {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: #cbd8ff;
+  font-size: 14px;
+}
+.hourChart {
+  padding-bottom: 30px;
+}
+
+/* Stock alerts */
+.pulseAlerts .counterHead {
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e9edf4;
+  margin-bottom: 0;
+}
+.pulseAlert {
+  display: grid;
+  gap: 10px;
+  padding: 18px 0;
+}
+.pulseAlert + .pulseAlert {
+  border-top: 1px solid #e9edf4;
+}
+.alertTop,
+.alertBottom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.alertTop .pack {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  background: #fdeef0;
+  border-radius: 11px;
+  padding: 4px;
+}
+.alertTop b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 16px;
+}
+.alertTop .textLink {
+  font-weight: 600;
+}
+.alertBottom span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.alertBottom small {
+  color: var(--sub);
+  font-size: 14px;
+}
+.pulseAlert.a0 .alertBottom span,
+.pulseAlert.a1 .alertBottom span {
+  color: #c62b33;
+}
+.pulseAlert.a2 .alertBottom span,
+.pulseAlert.a3 .alertBottom span {
+  color: #a8620c;
+}
+.meter {
+  height: 6px;
+  border-radius: 4px;
+  background: #e8edf6;
+  overflow: hidden;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: #e9861b;
+  border-radius: 4px;
+}
+
+@media (max-width: 1180px) {
+  .pulseGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pulseHero > div {
+    width: 100%;
+  }
+  .pulseHero > img {
+    opacity: 0.18;
+  }
+}
+@media (max-width: 740px) {
+  .pulseHero {
+    padding: 22px 18px;
+    min-height: 0;
+  }
+  .pulseHero > img {
+    display: none;
+  }
+  .pulseHero .lookupRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pulseHero .lookupBox kbd {
+    display: none;
+  }
+  .lane {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .lane .track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-height: 34px;
+    margin: 8px 0 12px;
+  }
+  .laneHead .track {
+    display: none;
+  }
+  .laneHead > span:last-child {
+    display: none;
+  }
+  .pulse button.rxLine {
+    padding: 10px 12px 0;
+  }
+  .bar {
+    height: 30px;
+  }
+  .shiftBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pulse .shiftNumbers > div,
+.pulse .shiftNumbers > div + div,
+.pulse .shiftNumbers .pair > div {
+  display: block;
+  padding: 0;
+  border: 0;
+  flex: none;
+}
+.pulse .shiftNumbers .pair {
+  display: flex;
+}
+.pulse .hourBars {
+  gap: clamp(4px, 0.9vw, 14px);
+}
+@media (max-width: 740px) {
+  .pulseHero .saleNow {
+    position: static;
+    width: 100%;
+    justify-content: center;
+  }
+  .pulseHero .saleNow kbd {
+    display: none;
+  }
+}

@@ -122,13 +122,14 @@ test("Invalid CSV does not change stock. A valid import reaches lookup, split ch
     ),
   });
   await page.locator("input[type=file]").setInputFiles(csv("880000"));
-  await expect(page.locator("dialog").getByRole("alert")).toContainText(
-    "Barcode already",
+  await expect(page.locator(".fixBox")).toContainText(
+    "Barcode 880000 already belongs to",
   );
   await expect(button(page, "Import products")).toBeDisabled();
   await page.locator("input[type=file]").setInputFiles(csv("555777|777555"));
-  await button(page, "Import products").click();
-  await expect(page.locator("dialog")).toHaveCount(0);
+  await expect(page.locator(".fixBox")).toHaveCount(0);
+  await button(page, "Import 1 product").click();
+  await expect(page.locator("h1")).toHaveText("Products");
   await role(page, "Pharmacist");
   await page.locator("#findMedicine").fill("777555");
   await page.locator(".results button").first().click();

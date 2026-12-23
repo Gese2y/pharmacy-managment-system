@@ -118,7 +118,7 @@ export function PageHead({
     </div>
   );
 }
-function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
+export function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
   const { t } = useDash();
   return (
     <dl className="poFacts">
@@ -195,7 +195,7 @@ function Qty({
     </div>
   );
 }
-function VendorPicker({
+export function VendorPicker({
   value,
   onChange,
 }: {

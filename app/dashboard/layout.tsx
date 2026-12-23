@@ -5,6 +5,7 @@ import "./counter.css";
 import "./operations.css";
 import "./sites.css";
 import "./purchasing.css";
+import "./products.css";
 export const metadata = {
   title: "Gelead Pharmacy · Dashboard",
   robots: { index: false, follow: false },

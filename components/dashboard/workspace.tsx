@@ -48,6 +48,7 @@ import { Counter } from "./counter";
 import { Home } from "./home";
 import { Work, Overlay } from "./work";
 import { purchasingPages } from "./purchasing";
+import { productPages } from "./products";
 const icons: Record<string, LucideIcon> = {
   Overview: LayoutDashboard,
   "Landing page": Globe2,
@@ -436,72 +437,79 @@ export function Workspace({ design }: { design: 1 | 2 }) {
       <div className="desk">
         <Head second={second} />
         <main id="workspace">
-          {!(home && pharmacist) && !purchasingPages.includes(screen.name) && (
-            <div className="workTitle">
-              <div>
-                {home ? (
-                  <>
-                    {" "}
-                    {!second && (
-                      <h1>
-                        {t("Hello")}, {employee.split(" ")[0]} <Seal />
-                      </h1>
-                    )}
-                    <Dates />
-                  </>
-                ) : (
-                  <>
-                    <h1>{t(screen.name)}</h1>
-                    <button className="backHome" onClick={() => go("Overview")}>
-                      ← {t("Overview")}
+          {!(home && pharmacist) &&
+            !purchasingPages.includes(screen.name) &&
+            !productPages.includes(screen.name) && (
+              <div className="workTitle">
+                <div>
+                  {home ? (
+                    <>
+                      {" "}
+                      {!second && (
+                        <h1>
+                          {t("Hello")}, {employee.split(" ")[0]} <Seal />
+                        </h1>
+                      )}
+                      <Dates />
+                    </>
+                  ) : (
+                    <>
+                      <h1>{t(screen.name)}</h1>
+                      <button
+                        className="backHome"
+                        onClick={() => go("Overview")}
+                      >
+                        ← {t("Overview")}
+                      </button>
+                    </>
+                  )}
+                </div>
+                <div className="workActions">
+                  {second && screen.name !== "Landing page" && (
+                    <div className="signal">
+                      <i className={online ? "" : "offline"} />
+                      {t(online ? "Online" : "Offline")} ·{" "}
+                      {t("Connected database")}
+                    </div>
+                  )}
+                  {![
+                    "Landing page",
+                    "Pharmacy sites",
+                    "Settings",
+                    "Backups",
+                  ].includes(screen.name) && <BranchFilter />}
+                  {screen.name === "Purchasing" && (store || supplier) && (
+                    <button className="d-btn" onClick={() => go("Messages")}>
+                      <MessageSquare size={16} />
+                      {t("Messages")}
+                      {messages.length > 0 && (
+                        <b className="count">{messages.length}</b>
+                      )}
                     </button>
-                  </>
-                )}
+                  )}
+                  {home && manager && (
+                    <button
+                      className="d-btn primary"
+                      onClick={() => open("Export report")}
+                    >
+                      <ArrowDownToLine size={16} />
+                      {t("Export report")}
+                    </button>
+                  )}
+                  {home && (counter || store || supplier) && (
+                    <button
+                      className="d-btn primary"
+                      onClick={() =>
+                        go(counter ? "Point of sale" : "Purchasing")
+                      }
+                    >
+                      <ArrowUpRight size={16} />
+                      {t(counter ? "New sale" : "Purchasing")}
+                    </button>
+                  )}
+                </div>
               </div>
-              <div className="workActions">
-                {second && screen.name !== "Landing page" && (
-                  <div className="signal">
-                    <i className={online ? "" : "offline"} />
-                    {t(online ? "Online" : "Offline")} ·{" "}
-                    {t("Connected database")}
-                  </div>
-                )}
-                {![
-                  "Landing page",
-                  "Pharmacy sites",
-                  "Settings",
-                  "Backups",
-                ].includes(screen.name) && <BranchFilter />}
-                {screen.name === "Purchasing" && (store || supplier) && (
-                  <button className="d-btn" onClick={() => go("Messages")}>
-                    <MessageSquare size={16} />
-                    {t("Messages")}
-                    {messages.length > 0 && (
-                      <b className="count">{messages.length}</b>
-                    )}
-                  </button>
-                )}
-                {home && manager && (
-                  <button
-                    className="d-btn primary"
-                    onClick={() => open("Export report")}
-                  >
-                    <ArrowDownToLine size={16} />
-                    {t("Export report")}
-                  </button>
-                )}
-                {home && (counter || store || supplier) && (
-                  <button
-                    className="d-btn primary"
-                    onClick={() => go(counter ? "Point of sale" : "Purchasing")}
-                  >
-                    <ArrowUpRight size={16} />
-                    {t(counter ? "New sale" : "Purchasing")}
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
+            )}
           {home && pharmacist ? (
             <Counter second={second} />
           ) : home ? (

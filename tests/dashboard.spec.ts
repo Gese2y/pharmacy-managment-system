@@ -153,6 +153,57 @@ test("Store keeper drafts POs by supplier, sends one and receives stock", async 
   await nav(page, "Overview");
   await expect(page.locator(".pending").first()).toContainText("Confirmed");
 });
+test("Store keeper filters products, edits a price and adds a product on their own pages", async ({
+  page,
+}) => {
+  await page.goto("/dashboard");
+  await role(page, "Store keeper");
+  await nav(page, "Products");
+  // Low stock lists only products at or below their minimum, each marked Low.
+  await page.locator(".poCard.pc-Lowstock").click();
+  const rows = page.locator("tbody tr");
+  const count = await rows.count();
+  await expect(page.locator("tbody .chip.low")).toHaveCount(count);
+  await page.locator(".poCard.pc-Inactive").click();
+  for (const status of await page.locator("tbody .status").allTextContents())
+    expect(status).toBe("Inactive");
+  await page.locator(".poCard.pc-All").click();
+  await rows.first().click();
+  await expect(page.locator("h1")).toHaveText("Edit product");
+  await expect(page.locator(".d-modal[open]")).toHaveCount(0);
+  const save = page.getByRole("button", { name: "Save changes" });
+  await expect(save).toBeDisabled();
+  await expect(page.getByLabel("Unit cost", { exact: true })).toHaveAttribute(
+    "readonly",
+    "",
+  );
+  const price = page.getByLabel("Selling price", { exact: true });
+  await price.fill("777.25");
+  await expect(page.locator(".changes")).toContainText("777.25");
+  await save.click();
+  await expect(page.locator("h1")).toHaveText("Products");
+  await expect(page.locator("tbody")).toContainText("777.25");
+
+  await page.getByRole("button", { name: "New product", exact: true }).click();
+  await expect(page.locator("h1")).toHaveText("New product");
+  const add = page.getByRole("button", { name: "Add product" });
+  await expect(add).toBeDisabled();
+  await page.getByLabel("Product name", { exact: true }).fill("Page product");
+  const codes = page.getByLabel("Barcodes", { exact: true });
+  await codes.fill("PAGE-1");
+  await codes.press("Enter");
+  await codes.fill("PAGE-2");
+  await codes.press("Enter");
+  await expect(page.locator(".codeChip")).toHaveCount(2);
+  await page.getByLabel("Unit cost", { exact: true }).fill("10");
+  await page.getByLabel("Selling price", { exact: true }).fill("15");
+  await expect(page.locator(".profit")).toContainText("5.00 ETB");
+  await page.getByLabel("Shelf", { exact: true }).fill("P-1");
+  await add.click();
+  await expect(page.locator("h1")).toHaveText("Products");
+  await page.getByLabel("Search records").fill("PAGE-2");
+  await expect(page.locator("tbody")).toContainText("Page product");
+});
 test("Cashier demo handles OTC, payment reference, receipt and cash shift", async ({
   page,
 }) => {

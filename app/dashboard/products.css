@@ -1,0 +1,437 @@
+/* Product list cards */
+.poCard.pc-Lowstock .sq {
+  background: #fff1d4;
+  color: #b0700f;
+}
+.poCard.pc-Outofstock .sq {
+  background: #fee7e7;
+  color: #c62b33;
+}
+.poCard.pc-Prescription .sq {
+  background: var(--ice);
+  color: var(--blue);
+}
+.poCard.pc-Inactive .sq {
+  background: #eef1f6;
+  color: #5a6a88;
+}
+.dash .st-Inactive {
+  background: #eef1f6;
+  color: #5a6a88;
+}
+.chip.low {
+  background: #fff1d4;
+  color: #895010;
+}
+.cellMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Product form */
+.productPage .poField,
+.importPage .poField {
+  max-width: none;
+  font-size: 14px;
+}
+.productPage .poField > small {
+  font-weight: 460;
+  font-size: 13px;
+}
+.unitInput {
+  position: relative;
+  display: block;
+}
+.unitInput i {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 500 13px var(--ui);
+  color: var(--sub);
+  pointer-events: none;
+}
+.unitInput:has(i) input {
+  padding-right: 58px;
+}
+.dash .unitInput input {
+  height: 48px;
+  border-radius: 12px;
+  width: 100%;
+}
+.productPage select,
+.importPage select {
+  height: 48px !important;
+  border-radius: 12px !important;
+  width: 100%;
+}
+.codeBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 5px 8px;
+  background: #fafbff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.codeBox:focus-within {
+  outline: 2px solid var(--blue);
+}
+.dash .codeBox input {
+  flex: 1;
+  min-width: 100px;
+  border: 0;
+  background: none;
+  height: 34px;
+  padding: 0 6px;
+  outline: none;
+}
+.codeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--ice);
+  color: var(--blue);
+  border-radius: 8px;
+  padding: 5px 6px 5px 10px;
+  font: 600 13px var(--ui);
+}
+.codeChip button {
+  display: grid;
+  place-items: center;
+  color: var(--blue);
+}
+.toggles {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  display: grid;
+}
+.dash .d-form .toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.toggleRow b {
+  display: block;
+  font-size: 14px;
+}
+.toggleRow small {
+  color: var(--sub);
+  font-weight: 460;
+  font-size: 13px;
+}
+.dash .toggleRow input[type="checkbox"] {
+  appearance: none;
+  width: 52px;
+  height: 30px;
+  border-radius: 20px;
+  background: #8c99b5;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.toggleRow input::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.dash .toggleRow input:checked {
+  background: var(--blue);
+}
+.toggleRow input:checked::after {
+  transform: translateX(22px);
+}
+.toggleRow input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.toggleRow input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.profit {
+  background: #f0f5ff;
+  border-radius: 12px;
+  padding: 14px 18px;
+  color: var(--sub);
+  font-size: 14px;
+}
+.profit b {
+  color: #172b5c;
+  margin-right: 10px;
+}
+.profit.loss {
+  background: #fee7e7;
+}
+.profit.loss b {
+  color: #b01b22;
+}
+
+/* Product side panel */
+.productHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+}
+.productHead .pack {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  background: #eef4ff;
+  border-radius: 14px;
+  padding: 6px;
+}
+.productHead b {
+  display: block;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.productHead small {
+  color: var(--sub);
+  font-size: 14px;
+}
+.onHand small {
+  color: var(--sub);
+  font-size: 14px;
+}
+.onHand strong {
+  display: block;
+  font: 650 38px var(--sans);
+  letter-spacing: -0.04em;
+}
+.onHand strong span {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.belowMin {
+  background: #fff1d4;
+  color: #6f420c;
+  border-radius: 14px;
+  padding: 14px 18px;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.belowMin .textLink {
+  color: #6f420c;
+  text-decoration: underline;
+  font-weight: 600;
+}
+.changes {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+}
+.changes li {
+  overflow-wrap: anywhere;
+}
+.changes span {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+}
+.changes s {
+  color: var(--sub);
+}
+.sideNote {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  font-size: 14px;
+}
+
+/* Import */
+.dash .tile.step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: start;
+}
+.step > .d-form {
+  grid-column: 2 / -1;
+}
+.step h2 {
+  margin-bottom: 6px;
+}
+.step .poSub {
+  margin: 0;
+}
+.stepNo {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ice);
+  color: var(--blue);
+  font-weight: 650;
+}
+.step h3 {
+  font-size: 16px;
+  margin-top: 8px;
+}
+.dropZone {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 48px 20px;
+  border: 1.5px dashed #b9c7e2;
+  border-radius: 16px;
+  text-align: center;
+}
+.dropZone.over {
+  border-color: var(--blue);
+  background: #f0f5ff;
+}
+.dropZone .sq,
+.fileCard .sq {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--ice);
+  color: var(--blue);
+}
+.dropZone small {
+  color: var(--sub);
+  font-size: 14px;
+}
+.fileCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid #c9d6ec;
+  border-radius: 16px;
+  min-width: 0;
+}
+.fileCard .sq {
+  background: #dcf8ed;
+  color: #0f8a68;
+  flex: none;
+}
+.fileCard > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fileCard small {
+  display: block;
+  color: var(--sub);
+}
+.fixBox {
+  background: #fff6e0;
+  border-radius: 16px;
+  padding: 18px;
+  display: grid;
+  gap: 10px;
+  color: #6f420c;
+}
+.fixBox > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fixBox .textLink {
+  color: #6f420c;
+  text-decoration: underline;
+  font-weight: 600;
+}
+.fixBox p {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 0.9fr) minmax(0, 1.2fr);
+  gap: 12px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: #172b5c;
+  font-size: 14px;
+}
+.fixBox p span {
+  color: var(--sub);
+}
+.fixBox p em {
+  font-style: normal;
+  color: #8a5a0c;
+  overflow-wrap: anywhere;
+}
+.importTable th:nth-child(n + 4),
+.importTable td:nth-child(n + 4) {
+  text-align: right;
+}
+.showAll {
+  justify-self: start;
+  align-self: flex-start;
+  color: var(--blue);
+}
+
+@media (max-width: 740px) {
+  .dash .tile.step {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .step > .d-btn {
+    grid-column: 1 / -1;
+  }
+  .fixBox p {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .fileCard {
+    flex-wrap: wrap;
+  }
+}
+
+/* Refinements */
+.poCard.pc-All .sq {
+  background: var(--blue);
+  color: #fff;
+}
+.productPage .poField,
+.importPage .poField {
+  align-content: start;
+}
+.productPage .vendorPick,
+.importPage .vendorPick {
+  max-width: none;
+}
+.productPage .tile > .poSub {
+  margin: -14px 0 0;
+}
+.dash .unitInput input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 0;
+}
+.unitInput input::-webkit-inner-spin-button,
+.unitInput input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+.unitInput input[type="number"] {
+  -moz-appearance: textfield;
+}
+.importTable th:nth-child(-n + 3),
+.importTable td:nth-child(-n + 3) {
+  text-align: left;
+}
+@media (max-width: 740px) {
+  .step > .d-form {
+    grid-column: 1 / -1;
+  }
+  .fileCard > span:nth-child(2) {
+    flex-basis: calc(100% - 70px);
+  }
+}

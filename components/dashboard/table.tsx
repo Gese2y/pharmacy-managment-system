@@ -85,6 +85,7 @@ export function DataTable({
   onSelect,
   actions,
   badge,
+  mark,
 }: {
   grid: Grid;
   title: string;
@@ -94,6 +95,8 @@ export function DataTable({
   actions?: React.ReactNode;
   // Extra markup after the first cell, such as an unread count.
   badge?: (index: number) => React.ReactNode;
+  // Markup before one column's value, e.g. a Low chip beside a stock count.
+  mark?: [number, (index: number) => React.ReactNode];
 }) {
   const { t, today, p, branch, toast, catalog } = useDash();
   const [query, search] = useState("");
@@ -256,6 +259,11 @@ export function DataTable({
                             "status st-" + String(v).replaceAll(" ", "")
                           }
                         >
+                          {t(String(v))}
+                        </span>
+                      ) : mark && i === mark[0] ? (
+                        <span className="cellMark">
+                          {mark[1](row.original.i)}
                           {t(String(v))}
                         </span>
                       ) : i === 0 && badge ? (

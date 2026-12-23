@@ -14,7 +14,7 @@ import { Nav } from "./workspace";
 import { DataTable } from "./table";
 import { Reports } from "./reports";
 import { Details, NewRequest, StockEntry } from "./details";
-import { ProductForm, Products, ImportProducts } from "./products";
+import { ProductPage, Products, ImportPage } from "./products";
 import {
   PurchasingList,
   OrderPage,
@@ -187,11 +187,6 @@ function Content({ name, id }: { name: string; id: string }) {
     case "Add staff":
     case "Edit staff":
       return <StaffForm id={id} />;
-    case "New product":
-    case "Edit product":
-      return <ProductForm id={id} />;
-    case "Import products":
-      return <ImportProducts />;
     case "New customer":
     case "Edit customer":
       return <ClientForm name={id} />;
@@ -560,6 +555,12 @@ export function Work() {
       return <Backups />;
     case "Products":
       return <Products />;
+    case "New product":
+      return <ProductPage id="" />;
+    case "Edit product":
+      return <ProductPage key={key} id={key || ""} />;
+    case "Import products":
+      return <ImportPage />;
     case "Branches":
       return data(
         ["Branch", "Code", "Staff"],

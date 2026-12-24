@@ -35,12 +35,12 @@
 }
 .rxSwitch button[aria-pressed="true"] {
   background: #fff;
-  color: #10172b;
-  box-shadow: 0 2px 8px #10172b1a;
+  color: var(--blue);
+  box-shadow: 0 2px 8px #1031ba1f;
 }
 .dash .rxNew {
-  background: #0d1325;
-  border-color: #0d1325;
+  background: var(--blue);
+  border-color: var(--blue);
   border-radius: 30px !important;
   min-height: 46px;
   padding: 0 22px;
@@ -70,7 +70,7 @@
 .rxStats dd {
   font: 650 clamp(30px, 2.6vw, 44px) var(--sans);
   letter-spacing: -0.04em;
-  color: #0d1325;
+  color: var(--navy, #14213d);
   margin-top: 6px;
   overflow-wrap: anywhere;
 }
@@ -125,7 +125,7 @@
   height: 52px;
 }
 .rxBody .dataPanel tbody tr.chosen td {
-  background: #0d1325;
+  background: var(--blue);
   color: #fff;
 }
 .rxBody .dataPanel tbody tr.chosen td:first-child {
@@ -151,9 +151,8 @@
   padding: clamp(20px, 1.8vw, 30px);
   border-radius: 26px;
   background:
-    radial-gradient(circle at 100% 0, #e4dcff 0, transparent 45%),
-    radial-gradient(circle at 100% 100%, #c9f3e1 0, transparent 50%),
-    linear-gradient(160deg, #e9efff, #dfe8ff 60%, #e2f4f2);
+    radial-gradient(circle at 100% 0, #c9dbff 0, transparent 50%),
+    linear-gradient(160deg, #f1f6ff, #e1ebff 60%, #d3e2ff);
   min-width: 0;
 }
 .rxCard .ticketTop small {
@@ -166,7 +165,7 @@
 .rxCard h2 {
   font: 650 clamp(28px, 2.3vw, 38px) var(--sans);
   letter-spacing: -0.04em;
-  color: #0d1325;
+  color: var(--navy, #14213d);
   overflow-wrap: anywhere;
 }
 .rxCard h2 + small {
@@ -192,7 +191,7 @@
   height: 38px;
   border-radius: 10px;
   background: #e8eeff;
-  color: #2f5ff0;
+  color: var(--blue);
   flex: none;
 }
 .rxCardLines span:nth-child(2) {
@@ -222,7 +221,7 @@
   display: block;
   font: 650 clamp(32px, 2.8vw, 46px) var(--sans);
   letter-spacing: -0.045em;
-  color: #0d1325;
+  color: var(--navy, #14213d);
 }
 .rxCardTotal span {
   font-size: 14px;
@@ -240,8 +239,8 @@
 .dash .rxCardActions .primary {
   flex: 1;
   justify-content: space-between;
-  background: #2f5ff0;
-  box-shadow: 0 10px 24px #2f5ff040;
+  background: var(--blue);
+  box-shadow: 0 10px 24px #1031ba40;
 }
 .rxCardActions .primary i {
   display: grid;

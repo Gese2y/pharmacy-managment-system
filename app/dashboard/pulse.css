@@ -78,8 +78,8 @@
   border-radius: 16px !important;
   padding: 0 24px;
   font-size: 16px;
-  background: #2f5ff0;
-  box-shadow: 0 10px 24px #2f5ff040;
+  background: var(--blue);
+  box-shadow: 0 10px 24px #1031ba40;
   white-space: nowrap;
 }
 .pulseHero > img {
@@ -181,7 +181,7 @@
   border-top-color: transparent;
 }
 .pulse button.rxLine[aria-pressed="true"] {
-  border-color: #3d63e0;
+  border-color: var(--blue);
   background: #f3f7ff;
 }
 .pulse .rxLine .rxStatus {
@@ -279,7 +279,7 @@
   margin-bottom: 10px;
 }
 .ticketSteps li.done::before {
-  background: #1d3ea8;
+  background: var(--blue);
 }
 .ticketSteps li[aria-current="true"] {
   color: var(--blue);
@@ -346,7 +346,7 @@
 
 /* Shift */
 .pulse .pulseShift {
-  background: linear-gradient(135deg, #1739c9, #1235b8);
+  background: linear-gradient(135deg, #1a3fd0, var(--blue));
   border: 0;
   color: #fff;
 }

@@ -279,68 +279,6 @@ function Queue({ tabs }: { tabs: boolean }) {
     </section>
   );
 }
-export function PrescriptionList() {
-  const { sample, t, open, sales, needsRx } = useDash();
-  const [history, show] = useState(false);
-  const rows = sales.filter(
-    (s) => !s.refundOf && (s.rx || s.lines.some((l) => needsRx(l.id))),
-  );
-  return (
-    <>
-      <div className="rxTabs pages">
-        <button aria-pressed={!history} onClick={() => show(false)}>
-          {t("Prescription queue")}
-        </button>
-        <button aria-pressed={history} onClick={() => show(true)}>
-          {t("Dispensed")}
-        </button>
-      </div>
-      {history ? (
-        <DataTable
-          key="history"
-          title="Dispensed"
-          grid={{
-            titles: ["Receipt", "Customer", "Staff", "Total (ETB)"],
-            rows: rows.map((s) => [
-              s.key,
-              s.customer,
-              s.staff,
-              format(s.total, true),
-            ]),
-          }}
-          filter={2}
-          onSelect={(i) => open("Receipt", rows[i].key)}
-        />
-      ) : (
-        <DataTable
-          key="current"
-          title="Prescription queue"
-          actions={
-            <button
-              className="d-btn primary"
-              onClick={() => open("New prescription")}
-            >
-              <Plus size={16} />
-              {t("New prescription")}
-            </button>
-          }
-          grid={{
-            titles: ["Prescription", "Customer", "Received", "Units", "Status"],
-            rows: sample.queue.map((s) => [
-              s.key,
-              s.customer,
-              s.time,
-              s.items.length,
-              s.status,
-            ]),
-          }}
-          filter={4}
-          onSelect={(i) => open("Review prescription", sample.queue[i].key)}
-        />
-      )}
-    </>
-  );
-}
 function Risks({ compact }: { compact: boolean }) {
   const { alerts, t, p, open, go, today, catalog } = useDash();
   const groups = ["Out of stock", "Low stock", "Near expiry", "Expired"];

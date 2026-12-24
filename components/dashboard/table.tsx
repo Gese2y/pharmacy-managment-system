@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   useReactTable,
   getCoreRowModel,
@@ -86,6 +86,8 @@ export function DataTable({
   actions,
   badge,
   mark,
+  selected,
+  onView,
 }: {
   grid: Grid;
   title: string;
@@ -97,6 +99,10 @@ export function DataTable({
   badge?: (index: number) => React.ReactNode;
   // Markup before one column's value, e.g. a Low chip beside a stock count.
   mark?: [number, (index: number) => React.ReactNode];
+  // The row shown in a side panel, highlighted in the table.
+  selected?: number;
+  // Reports the rows on the current page, e.g. for page totals.
+  onView?: (indices: number[]) => void;
 }) {
   const { t, today, p, branch, toast, catalog } = useDash();
   const [query, search] = useState("");
@@ -142,6 +148,13 @@ export function DataTable({
     getPaginationRowModel: getPaginationRowModel(),
     initialState: { pagination: { pageIndex: 0, pageSize: 10 } },
   });
+  const visible = table
+    .getRowModel()
+    .rows.map((r) => r.original.i)
+    .join(",");
+  useEffect(() => {
+    onView?.(visible ? visible.split(",").map(Number) : []);
+  }, [visible]);
   const output = () => ({
     titles: grid.titles.map(t),
     rows: table
@@ -242,7 +255,15 @@ export function DataTable({
               <tr
                 key={row.id}
                 onClick={onSelect ? () => onSelect(row.original.i) : undefined}
-                className={onSelect ? "selectable" : ""}
+                className={
+                  (onSelect ? "selectable" : "") +
+                  (selected === row.original.i ? " chosen" : "")
+                }
+                aria-selected={
+                  selected === undefined
+                    ? undefined
+                    : selected === row.original.i
+                }
               >
                 {row.original.cells.map((v, i) => {
                   const index = catalog.indexOf(String(v));

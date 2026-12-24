@@ -185,7 +185,7 @@ function Timeline({
   );
 }
 
-function Ticket({ rx }: { rx?: Rx }) {
+export function Ticket({ rx }: { rx?: Rx }) {
   const { t, catalog, stock, price } = useDash();
   const advance = useAdvance();
   const waited = useWaited();

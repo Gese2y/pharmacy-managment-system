@@ -3,6 +3,7 @@ import "./dashboard.css";
 import "./work.css";
 import "./counter.css";
 import "./pulse.css";
+import "./rx.css";
 import "./operations.css";
 import "./sites.css";
 import "./purchasing.css";

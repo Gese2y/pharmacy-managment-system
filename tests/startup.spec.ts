@@ -196,8 +196,8 @@ test("New prescriptions reach the queue and a manager refund reverses the batch"
   await page.getByLabel("Prescriber ID").fill("DEMO-941");
   await button(page, "Add item").click();
   await button(page, "Add to queue").click();
-  await page.getByText("RX-1053").click();
-  await expect(page.locator("dialog")).toContainText("DEMO-941");
+  await page.locator("tbody tr").filter({ hasText: "RX-1053" }).click();
+  await expect(page.locator(".pulseTicket")).toContainText("DEMO-941");
   await page.keyboard.press("Escape");
   await page.keyboard.press("F2");
   await page.locator(".catalog .quickRow").first().click();

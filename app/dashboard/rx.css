@@ -1,0 +1,326 @@
+/* Prescriptions page */
+.rxPage {
+  display: grid;
+  gap: 22px;
+}
+.rxPageHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: clamp(12px, 1.4vw, 26px);
+}
+.dash .rxPageHead h1 {
+  flex: 1;
+  font-size: clamp(34px, 3.4vw, 58px);
+  letter-spacing: -0.045em;
+}
+.rxSwitch {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 30px;
+  background: #eef1f6;
+}
+.rxSwitch button {
+  display: inline-flex;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: 24px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #5b6884;
+}
+.rxSwitch b {
+  font-weight: 500;
+}
+.rxSwitch button[aria-pressed="true"] {
+  background: #fff;
+  color: #10172b;
+  box-shadow: 0 2px 8px #10172b1a;
+}
+.dash .rxNew {
+  background: #0d1325;
+  border-color: #0d1325;
+  border-radius: 30px !important;
+  min-height: 46px;
+  padding: 0 22px;
+}
+.rxBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+  gap: 22px clamp(20px, 2vw, 36px);
+  align-items: start;
+}
+.rxStats {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 1.8vw, 30px);
+}
+.rxStats > div {
+  border-top: 1px solid #dfe4ee;
+  padding-top: 18px;
+  min-width: 0;
+}
+.rxStats dt {
+  font-size: 14px;
+  font-weight: 560;
+  color: #2a3550;
+}
+.rxStats dd {
+  font: 650 clamp(30px, 2.6vw, 44px) var(--sans);
+  letter-spacing: -0.04em;
+  color: #0d1325;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.rxStats dd small {
+  font: 560 13px var(--ui);
+  letter-spacing: 0;
+  margin-left: 7px;
+  color: #3a4560;
+}
+
+/* Table: toolbar in one row, flat panel, dark selected row */
+.rxBody .dataPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  gap: 10px 10px;
+}
+.rxBody .dataPanel > * {
+  grid-column: 1 / -1;
+}
+.rxBody .dataPanel .tableTop {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+.rxBody .dataPanel .tableTop h2 {
+  display: none;
+}
+.rxBody .dataPanel .filters {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  flex-wrap: nowrap;
+}
+.rxBody .filters label,
+.rxBody .filters select,
+.rxBody .exports .d-btn {
+  height: 44px;
+  border-radius: 24px !important;
+  background: #f1f3f8;
+  border-color: transparent;
+}
+.rxBody .filters label {
+  flex: 1;
+  min-width: 0;
+}
+.rxBody .dataPanel tbody tr {
+  height: 52px;
+}
+.rxBody .dataPanel tbody tr.chosen td {
+  background: #0d1325;
+  color: #fff;
+}
+.rxBody .dataPanel tbody tr.chosen td:first-child {
+  border-radius: 12px 0 0 12px;
+}
+.rxBody .dataPanel tbody tr.chosen td:last-child {
+  border-radius: 0 12px 12px 0;
+}
+.rxBody .dataPanel tbody tr.chosen .textLink,
+.rxBody .dataPanel tbody tr.chosen .status {
+  color: #fff;
+}
+.rxBody .dataPanel td:nth-child(2) {
+  font-weight: 620;
+}
+
+/* Receipt card */
+.rxCard {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 18px;
+  padding: clamp(20px, 1.8vw, 30px);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 100% 0, #e4dcff 0, transparent 45%),
+    radial-gradient(circle at 100% 100%, #c9f3e1 0, transparent 50%),
+    linear-gradient(160deg, #e9efff, #dfe8ff 60%, #e2f4f2);
+  min-width: 0;
+}
+.rxCard .ticketTop small {
+  color: #4b5675;
+  font-weight: 600;
+}
+.rxCard .rxStatus.done {
+  background: #fff;
+}
+.rxCard h2 {
+  font: 650 clamp(28px, 2.3vw, 38px) var(--sans);
+  letter-spacing: -0.04em;
+  color: #0d1325;
+  overflow-wrap: anywhere;
+}
+.rxCard h2 + small {
+  color: #4b5675;
+  font-size: 14px;
+}
+.rxCardLines {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 6px 20px #1c3f9a12;
+}
+.rxCardLines > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+}
+.rxCardLines > div + div {
+  border-top: 1px solid #edf0f6;
+}
+.rxCardLines .sq {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #e8eeff;
+  color: #2f5ff0;
+  flex: none;
+}
+.rxCardLines span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.rxCardLines b {
+  display: block;
+  font-weight: 620;
+  font-size: 14px;
+}
+.rxCardLines small {
+  color: #6b7590;
+  font-size: 12px;
+}
+.rxCardLines em {
+  font-style: normal;
+  color: #6b7590;
+  font-size: 13px;
+  margin-right: 18px;
+}
+.rxCardTotal small {
+  color: #4b5675;
+  font-size: 14px;
+}
+.rxCardTotal strong {
+  display: block;
+  font: 650 clamp(32px, 2.8vw, 46px) var(--sans);
+  letter-spacing: -0.045em;
+  color: #0d1325;
+}
+.rxCardTotal span {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.rxCardActions {
+  display: flex;
+  gap: 10px;
+}
+.dash .rxCardActions .d-btn {
+  min-height: 52px;
+  border-radius: 28px !important;
+  padding: 0 22px;
+}
+.dash .rxCardActions .primary {
+  flex: 1;
+  justify-content: space-between;
+  background: #2f5ff0;
+  box-shadow: 0 10px 24px #2f5ff040;
+}
+.rxCardActions .primary i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff2b;
+  margin-right: -12px;
+}
+.dash .rxCardActions .d-btn:not(.primary) {
+  background: #ffffffcc;
+  border-color: transparent;
+}
+.rxOthers small {
+  color: #4b5675;
+  font-size: 13px;
+}
+.rxOthers > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.rxOthers button {
+  background: #fff;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-weight: 620;
+  font-size: 13px;
+}
+.rxOthers button:hover {
+  color: var(--blue);
+}
+.rxBody .pulseTicket {
+  position: sticky;
+  top: 20px;
+  border-radius: 26px;
+  border: 1px solid #e3eaf7;
+  box-shadow: 0 10px 30px #1c3f9a0d;
+  padding: clamp(20px, 1.8vw, 30px);
+  background: #fff;
+}
+
+@media (max-width: 1100px) {
+  .rxBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rxCard,
+  .rxBody .pulseTicket {
+    position: static;
+  }
+}
+@media (max-width: 740px) {
+  .rxStats {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .rxStats > div:first-child {
+    grid-column: 1 / -1;
+  }
+  .rxBody .dataPanel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rxBody .dataPanel .tableTop {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .rxSwitch {
+    order: 3;
+  }
+}
+.dash .rxBody tr.chosen .status {
+  background: #ffffff26;
+  color: #fff;
+}
+.rxBody .dataPanel td:nth-last-child(2) {
+  text-align: right;
+  font-weight: 620;
+}
+.rxBody .dataPanel th:nth-last-child(2) button {
+  margin-left: auto;
+}

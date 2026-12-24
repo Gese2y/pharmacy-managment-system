@@ -205,6 +205,25 @@ test("Store keeper filters products, edits a price and adds a product on their o
   await page.getByLabel("Search records").fill("PAGE-2");
   await expect(page.locator("tbody")).toContainText("Page product");
 });
+test("Dispensed prescriptions show page totals and the chosen receipt beside the table", async ({
+  page,
+}) => {
+  await page.goto("/dashboard");
+  await nav(page, "Prescriptions");
+  await page.getByRole("button", { name: /^Dispensed/ }).click();
+  const rows = page.locator(".rxBody tbody tr");
+  await expect(rows).not.toHaveCount(0);
+  await expect(page.locator(".rxStats")).toContainText(
+    new RegExp("page" + (await rows.count()) + "\\s*receipts"),
+  );
+  const second = rows.nth(1);
+  const receipt = (await second.locator("td").first().innerText()).trim();
+  await second.click();
+  await expect(second).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".rxCard")).toContainText(receipt);
+  await page.getByRole("button", { name: "Open sale" }).click();
+  await expect(page.getByRole("dialog")).toContainText(receipt);
+});
 test("Cashier demo handles OTC, payment reference, receipt and cash shift", async ({
   page,
 }) => {

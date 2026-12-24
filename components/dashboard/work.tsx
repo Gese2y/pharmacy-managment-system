@@ -9,7 +9,8 @@ import {
 } from "lucide-react";
 import { useDash } from "./state";
 import { branches, condition, dayLabel, format, roles } from "./data";
-import { PrescriptionPanel, PrescriptionList } from "./counter";
+import { PrescriptionPanel } from "./counter";
+import { PrescriptionList } from "./rx";
 import { Nav } from "./workspace";
 import { DataTable } from "./table";
 import { Reports } from "./reports";

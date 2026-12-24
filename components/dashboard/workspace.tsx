@@ -439,7 +439,8 @@ export function Workspace({ design }: { design: 1 | 2 }) {
         <main id="workspace">
           {!(home && pharmacist) &&
             !purchasingPages.includes(screen.name) &&
-            !productPages.includes(screen.name) && (
+            !productPages.includes(screen.name) &&
+            screen.name !== "Prescriptions" && (
               <div className="workTitle">
                 <div>
                   {home ? (
